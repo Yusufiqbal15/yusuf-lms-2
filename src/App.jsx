@@ -20,6 +20,7 @@ import CertificateEditor from "./pages/CertificateEditor";
 import StudentDashboard from "./pages/StudentDashboard";
 import InstructorDAshboard from "./pages/InstructorDAshboard";
 import AdminPanel from "./pages/AdminPanel";
+import LiveClassRoom from "./pages/LiveClassRoom";
 
 
 const App = () => {
@@ -51,6 +52,7 @@ const App = () => {
         <Route path="/students" element={<StudentDashboard/>} />
         <Route path="/instructor" element={<InstructorDAshboard/>} />
         <Route path="/admin" element={<AdminPanel/>} />
+        <Route path="/live-class" element={<LiveClassRoom/>} />
        
        
       </Routes>

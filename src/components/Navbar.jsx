@@ -32,7 +32,7 @@ const Navbar = () => {
       name: "Classes",
       dropdown: [
         { key: "schedule", title: "Schedule",link:"/schedule" },
-        { key: "recording", title: "Recording" ,link:"/recording" },
+        { key: "recording", title: "Recorded Classes" ,link:"/recording" },
         { key: "liveClass", title: "Live Classes", link:"/live" },
       ],
     },
@@ -40,8 +40,9 @@ const Navbar = () => {
       name: "Quizzez",
       dropdown: [
         { key: "takeQuiz", title: "Take Quiz",link:"/take" },
+        //  { key: "quizResult", title: "Quiz Result",link:"/result" },
         { key: "quizlist", title: "Quiz List",link:"/list" },
-        { key: "quizResult", title: "Quiz Result",link:"/result" },
+       
         { key: "createQuiz", title: "Create Quiz",link:"/create" },
       ],
     },
@@ -77,7 +78,7 @@ const Navbar = () => {
         {/* Logo Section */}
         <div className="flex items-center flex-shrink-0">
           <div className="flex items-center hover:cursor-pointer" onClick={() => navigate("/")}>
-            <img src="" alt="Logo" className="w-auto h-auto" />
+            <img src="/logo2.png" alt="Logo" className="w-[160px] h-auto" />
           </div>
         </div>
 
@@ -189,6 +190,10 @@ const Navbar = () => {
                           key={subItem.key}
                           to={subItem.link ? subItem.link : `/${subItem.key}`}
                           className="block text-white px-6 py-3 hover:bg-gray-600 focus:bg-gray-600 focus:outline-none transition-colors duration-200 whitespace-nowrap"
+                          onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            setOpenDropdown(null);
+                          }}
                         >
                           {subItem.title}
                         </NavLink>

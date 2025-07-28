@@ -31,6 +31,10 @@ function AdminPanel() {
   const handleLogin = e => {
     e.preventDefault();
     if (!form.username || !form.password) return setError('All fields required');
+    if (form.username !== 'soyeb' || form.password !== '12345') {
+      setError('Invalid username or password');
+      return;
+    }
     setIsAuth(true);
     setError('');
   };
@@ -62,7 +66,33 @@ function AdminPanel() {
                 </div>
               ))}
             </div>
-            <div className="text-center text-gray-500">Welcome to the Admin Dashboard. Use the tabs above to manage the LMS.</div>
+            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 mt-8 mb-4">
+              <button className="bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
+                <span className="text-2xl mb-2">🎥</span>
+                Start Live Class
+              </button>
+              <button className="bg-gradient-to-r from-blue-500 to-green-400 hover:from-blue-600 hover:to-green-500 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
+                <span className="text-2xl mb-2">⬆️</span>
+                Upload Recording
+              </button>
+              <button className="bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
+                <span className="text-2xl mb-2">👥</span>
+                Manage Users
+              </button>
+              <button className="bg-gradient-to-r from-yellow-400 to-pink-500 hover:from-yellow-500 hover:to-pink-600 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
+                <span className="text-2xl mb-2">📄</span>
+                Manage Certificates
+              </button>
+              <button className="bg-gradient-to-r from-purple-400 to-blue-500 hover:from-purple-500 hover:to-blue-600 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
+                <span className="text-2xl mb-2">📚</span>
+                Manage Courses
+              </button>
+              <button className="bg-gradient-to-r from-pink-400 to-green-500 hover:from-pink-500 hover:to-green-600 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
+                <span className="text-2xl mb-2">📝</span>
+                Manage Assignments
+              </button>
+            </div>
+            <div className="text-center text-gray-500">Welcome to the Admin Dashboard. Use the options above to manage the LMS.</div>
           </div>
         );
       case 'students':

@@ -40,7 +40,7 @@ const Navbar = () => {
       name: "Quizzez",
       dropdown: [
         { key: "takeQuiz", title: "Take Quiz",link:"/take" },
-        //  { key: "quizResult", title: "Quiz Result",link:"/result" },
+         { key: "quizResult", title: "Quiz Result",link:"/result" },
         { key: "quizlist", title: "Quiz List",link:"/list" },
        
         { key: "createQuiz", title: "Create Quiz",link:"/create" },

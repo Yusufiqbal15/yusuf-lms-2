@@ -1,4 +1,4 @@
-import React from "react";
+import { useState } from "react";
 
 const features = [
   {
@@ -40,34 +40,53 @@ const features = [
 ];
 
 const Features = () => {
+  const [showExtra, setShowExtra] = useState(false);
+
   return (
-    <section className="w-full bg-white py-16 px-4 md:px-16 lg:px-24">
-      <h2 className="text-3xl md:text-4xl font-bold text-center text-blue-600 mb-12">
-        Features
+    <section className="w-full bg-gradient-to-br from-indigo-50 via-white to-blue-50 py-16 px-4 md:px-16 lg:px-24 shadow-2xl">
+      <h2 className="text-4xl md:text-5xl font-extrabold text-center text-gray-900 mb-12 leading-tight">
+        <span className="bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">Features</span>
       </h2>
 
-      <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
         {features.map((feature, index) => (
           <div
             key={index}
-            className="flex flex-col items-start gap-4 text-left"
+            className="flex flex-col items-center gap-4 text-left bg-white rounded-2xl shadow-xl border border-indigo-100 p-6 hover:shadow-2xl transition duration-300"
           >
-            {/* Replace emoji with icons/images if needed */}
-            <div className="text-4xl">{feature.icon}</div>
-            <h3 className="text-xl font-bold text-indigo-600">
+            <div className="w-full flex justify-center items-center text-4xl mb-2">{feature.icon}</div>
+            <h3 className="text-xl font-bold text-indigo-600 text-center">
               {feature.title}
             </h3>
-            <p className="text-gray-700 text-justify">{feature.description}</p>
+            <p className="text-gray-700 text-base text-justify">{feature.description}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex justify-center mt-12">
-        <button className="text-indigo-500 font-bold text-lg hover:underline flex items-center gap-2">
+      <div className="flex justify-center mt-14">
+        <button
+          className="px-6 py-2 bg-gradient-to-r from-indigo-500 to-blue-400 text-white font-bold text-lg rounded-full shadow hover:from-indigo-600 hover:to-blue-500 transition flex items-center gap-2"
+          onClick={() => setShowExtra((prev) => !prev)}
+        >
           View more features
-          <span className="w-10 h-1 bg-indigo-500 inline-block" />
+          <svg className={`w-5 h-5 transform transition-transform ${showExtra ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>
+
+      {showExtra && (
+        <div className="mt-10 p-8 bg-indigo-50 rounded-2xl shadow-xl border border-indigo-100 text-gray-800 max-w-3xl mx-auto">
+          <h3 className="text-2xl font-bold text-indigo-600 mb-4">More Features</h3>
+          <ul className="list-disc pl-6 space-y-2 text-base">
+            <li>Gamification tools to boost learner engagement</li>
+            <li>API integrations for HRMS, CRM, and other platforms</li>
+            <li>Multi-language support for global teams</li>
+            <li>Offline access for mobile learning</li>
+            <li>Customizable notifications and reminders</li>
+            <li>Advanced security and data privacy controls</li>
+            <li>Dedicated support and onboarding assistance</li>
+          </ul>
+        </div>
+      )}
     </section>
   );
 };

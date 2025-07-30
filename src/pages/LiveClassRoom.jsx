@@ -1,12 +1,11 @@
 import { useState } from 'react';
 
-// Sample students data
+// Sample students data (English class)
 const students = [
-     { id: 3, name: 'Mohd Soyeb', phone: '9988776655' },
-  { id: 1, name: 'Amit Kumar', phone: '9876543210' },
-  { id: 2, name: 'Riya Sharma', phone: '9123456789' },
- 
-  { id: 4, name: 'Rizwan Ali', phone: '9001122334' },
+  { id: 1, name: 'Mohd Soyeb', phone: '9876543210' },
+  { id: 2, name: 'Rahul Mehra', phone: '9123456789' },
+  { id: 3, name: 'Ayesha Khan', phone: '9988776655' },
+  { id: 4, name: 'John Brown', phone: '9001122334' },
 ];
 
 import { useNavigate } from 'react-router-dom';
@@ -14,8 +13,8 @@ import { useNavigate } from 'react-router-dom';
 const LiveClassRoom = () => {
   const [isLive, setIsLive] = useState(true);
   const [comments, setComments] = useState([
-    { id: 2, name: 'Mohd Soyeb', text: 'Ready for the class.' },
-    { id: 1, name: 'Amit Kumar', text: 'Good afternoon, sir!' },
+    { id: 1, name: 'Priya Singh', text: 'Excited to improve my English!' },
+    { id: 2, name: 'Rahul Mehra', text: 'Good afternoon, everyone!' },
   ]);
   const [commentInput, setCommentInput] = useState('');
   const [notes, setNotes] = useState('');
@@ -23,8 +22,8 @@ const LiveClassRoom = () => {
   const navigate = useNavigate();
 
   // Simulate class info and video URL
-  const classTitle = 'React Intro';
-  const videoUrl = 'https://www.w3schools.com/html/mov_bbb.mp4';
+  const classTitle = 'Spoken English - Live Session';
+  const videoUrl = '/english-spoken-recording.mp4';
 
   // Simulate upload to recordings (localStorage)
   const handleEndClass = () => {
@@ -68,10 +67,28 @@ const LiveClassRoom = () => {
               </video>
             </div>
             <div className="text-green-700 font-semibold text-center">Live Video Stream</div>
+            <div className="flex flex-col md:flex-row gap-4 justify-center mt-4 mb-2">
+              <a
+                href="https://zoom.us/j/1234567890"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded shadow transition text-center"
+              >
+                Join via Zoom
+              </a>
+              <a
+                href="https://meet.google.com/abc-defg-hij"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded shadow transition text-center"
+              >
+                Join via Google Meet
+              </a>
+            </div>
             {isLive && !ended && (
               <button
                 onClick={handleEndClass}
-                className="mt-4 bg-gradient-to-r from-red-500 to-orange-600 hover:from-red-600 hover:to-orange-700 text-white font-semibold py-2 px-6 rounded-lg shadow transition-colors duration-200"
+                className="mt-2 bg-gradient-to-r from-red-500 to-orange-600 hover:from-red-600 hover:to-orange-700 text-white font-semibold py-2 px-6 rounded-lg shadow transition-colors duration-200"
               >
                 End Class
               </button>

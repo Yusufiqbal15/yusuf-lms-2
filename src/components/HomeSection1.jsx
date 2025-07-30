@@ -27,11 +27,11 @@ import { useEffect, useState } from "react";
 
 // Images are now loaded from the public folder
 const heroPics = [
+ 
   "/h2.jpg",
   "/h3.jpg",
   "/h4.jpg",
-  "/h5.jpg",
-  "/h6.jpg"
+  "/h5.jpg"
 ];
 const pic1 = "/wipro.jpg";
 const pic2 = "/tata.jpg";
@@ -49,7 +49,7 @@ const HomeSection1 = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % heroPics.length);
-    }, 2000); // Faster slide: 2 seconds
+    }, 1000); // Faster slide: 2 seconds
     return () => clearInterval(interval);
   }, []);
 
@@ -90,9 +90,9 @@ const HomeSection1 = () => {
 
         {/* Headline with Highlight */}
         <h1 className="text-center text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight mb-2">
-          Learn smarter, <span className="bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">grow faster</span> — all in one powerful platform.
+          Master English, <span className="bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">unlock your future</span> — with English Class Pvt Ltd.
         </h1>
-        <p className="text-center text-lg sm:text-xl text-gray-600 font-medium mb-2">Unlock your potential with expert-led courses and real-world projects.</p>
+        <p className="text-center text-lg sm:text-xl text-gray-600 font-medium mb-2">Join expert-led English courses: Spoken English, Grammar, IELTS, Business English, and more. Achieve fluency and confidence for every goal.</p>
 
         {/* Trusted By Carousel - Animated Right to Left */}
         <div className="w-full mt-8 relative py-6 bg-gradient-to-r from-blue-50 via-white to-green-50  overflow-hidden px-0">

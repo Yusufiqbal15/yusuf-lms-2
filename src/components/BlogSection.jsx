@@ -3,34 +3,39 @@ import { useEffect, useRef, useState } from "react";
 
 const blogs = [
   {
-    title: "Induction Training: The Smart Approach",
-    image:
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=300&fit=crop",
-    more: "Induction training helps new employees quickly adapt to the company culture, understand their roles, and become productive members of the team. It covers company policies, job expectations, and essential skills for success."
+    title: "How to Speak English Fluently",
+    author: "Ms. Johnson",
+    date: "July 2025",
+    image: "/se.jpg",
+    more: "Discover proven tips and daily exercises to boost your spoken English. Learn how to practice with native speakers, use technology, and overcome common mistakes for confident communication.",
   },
   {
-    title: "Understanding Different Types of Assessment",
-    image:
-      "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=300&fit=crop",
-    more: "Assessments can be formative or summative, and may include quizzes, assignments, peer reviews, and practical demonstrations. Each type serves a unique purpose in measuring learning outcomes and guiding improvement."
+    title: "Mastering English Grammar: Top Rules",
+    author: "Mr. Smith",
+    date: "July 2025",
+    image: "/ek.jpg",
+    more: "Explore essential grammar rules every learner should know. From tenses to punctuation, this guide helps you write and speak correctly in any situation.",
   },
   {
-    title: "Workplace Etiquette: Principles for Professionals",
-    image:
-      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=400&h=300&fit=crop",
-    more: "Professional etiquette includes punctuality, respectful communication, appropriate dress, and teamwork. Adhering to these principles fosters a positive work environment and enhances career growth."
+    title: "IELTS Success: Strategies for High Scores",
+    author: "Ms. Patel",
+    date: "July 2025",
+    image: "/iel.jpg",
+    more: "Get expert advice on preparing for IELTS. Learn about time management, common question types, and how to avoid typical exam pitfalls.",
   },
   {
-    title: "Make effective Leadership in Teams",
-    image:
-      "https://images.unsplash.com/photo-1556761175-b413da4baf72?w=400&h=300&fit=crop",
-    more: "Effective leadership involves motivating team members, setting clear goals, providing feedback, and resolving conflicts. Good leaders inspire trust and drive team success."
+    title: "Business English: Communicate Professionally",
+    author: "Mr. Brown",
+    date: "July 2025",
+    image: "/eg.jpg",
+    more: "Improve your business English for meetings, emails, and presentations. Tips for clear, polite, and effective workplace communication.",
   },
   {
-    title: "Time Management Tips for Employees",
-    image:
-      "https://images.unsplash.com/photo-1506784365847-bbad939e9335?w=400&h=300&fit=crop",
-    more: "Time management strategies include prioritizing tasks, setting deadlines, minimizing distractions, and using productivity tools. These tips help employees achieve more in less time."
+    title: "Fun English Activities for Kids",
+    author: "Ms. Green",
+    date: "July 2025",
+    image: "/se.jpg",
+    more: "Engage children with games, stories, and creative exercises that make learning English enjoyable and effective.",
   },
 ];
 
@@ -102,9 +107,9 @@ const BlogSection = () => {
   };
 
   return (
-    <section className="bg-gradient-to-br from-emerald-50 via-white to-emerald-200 py-16 px-0 mb-4 shadow-2xl w-full">
+    <section className="bg-gradient-to-br from-blue-50 via-white to-green-100 py-16 px-0 mb-4 shadow-2xl w-full">
       <h2 className="text-4xl md:text-5xl font-extrabold text-center text-gray-900 mb-12 leading-tight">
-        <span className="bg-gradient-to-r from-emerald-500 to-blue-400 bg-clip-text text-transparent">Blogs</span>
+        <span className="bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">English Learning Blog</span>
       </h2>
 
       <div className="relative w-full">
@@ -112,25 +117,25 @@ const BlogSection = () => {
         <button
           onClick={handlePrev}
           disabled={currentIndex === 0}
-          className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-xl transition-all duration-300 border border-emerald-200 ${
+          className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-xl transition-all duration-300 border border-blue-200 ${
             currentIndex === 0
               ? "opacity-50 cursor-not-allowed"
-              : "hover:bg-emerald-100 hover:scale-110 hover:shadow-emerald-300"
+              : "hover:bg-blue-100 hover:scale-110 hover:shadow-blue-300"
           }`}
         >
-          <ChevronLeft size={24} className="text-emerald-600" />
+          <ChevronLeft size={24} className="text-green-600" />
         </button>
 
         <button
           onClick={handleNext}
           disabled={currentIndex >= maxIndex}
-          className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-xl transition-all duration-300 border border-emerald-200 ${
+          className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 backdrop-blur-sm p-3 rounded-full shadow-xl transition-all duration-300 border border-blue-200 ${
             currentIndex >= maxIndex
               ? "opacity-50 cursor-not-allowed"
-              : "hover:bg-emerald-100 hover:scale-110 hover:shadow-emerald-300"
+              : "hover:bg-blue-100 hover:scale-110 hover:shadow-blue-300"
           }`}
         >
-          <ChevronRight size={24} className="text-emerald-600" />
+          <ChevronRight size={24} className="text-green-600" />
         </button>
 
         {/* Cards Container */}
@@ -144,7 +149,7 @@ const BlogSection = () => {
           >
             <div
               className={`flex ${
-                cardsToShow === 1 ? "justify-center" : "justify-center gap-8"
+                cardsToShow === 1 ? "justify-center" : "justify-center gap-10"
               }`}
             >
               {getVisibleBlogs().map((blog, index) => {
@@ -153,40 +158,36 @@ const BlogSection = () => {
                   <div
                     key={globalIndex}
                     className={`flex-shrink-0 ${
-                      cardsToShow === 1 ? "w-full max-w-sm" : "w-80"
+                      cardsToShow === 1 ? "w-full max-w-sm" : "w-96"
                     }`}
                   >
-                    <div className="bg-white rounded-3xl shadow-xl overflow-hidden transition-all duration-300 hover:shadow-emerald-400 group h-full hover:cursor-pointer border border-emerald-100">
+                    <div className="bg-white rounded-3xl shadow-2xl overflow-hidden transition-all duration-300 hover:shadow-green-400 group h-full hover:cursor-pointer border border-blue-100">
                       <div className="relative overflow-hidden rounded-t-3xl">
                         <img
                           src={blog.image}
                           alt={blog.title}
-                          className="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105 rounded-t-3xl border-b border-emerald-100"
+                          className="w-full h-60 object-cover transition-transform duration-500 group-hover:scale-105 rounded-t-3xl border-b border-blue-100"
                           draggable={false}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-emerald-400/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-3xl" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-green-400/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-t-3xl" />
                       </div>
 
-                      <div className="p-6">
-                        <h3 className="text-xl font-bold text-gray-800 mb-3 group-hover:text-emerald-600 transition-colors duration-300">
+                      <div className="p-7">
+                        <h3 className="text-2xl font-bold text-gray-800 mb-2 group-hover:text-green-700 transition-colors duration-300">
                           {blog.title}
                         </h3>
-                        <div className="flex items-center justify-between">
-                          <button
-                            className="text-sm font-semibold text-emerald-600 hover:text-blue-500 focus:outline-none px-3 py-1 rounded-full bg-emerald-50 hover:bg-blue-50 transition"
-                            onClick={() => setExpandedIndex(expandedIndex === globalIndex ? null : globalIndex)}
-                          >
-                            {expandedIndex === globalIndex ? "Hide" : "Read more"}
-                          </button>
-                          {/* <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center group-hover:bg-emerald-500 transition-colors duration-300">
-                            <ChevronRight
-                              size={16}
-                              className="text-emerald-600 group-hover:text-white transition-colors duration-300"
-                            />
-                          </div> */}
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm text-gray-500 font-medium">{blog.author}</span>
+                          <span className="text-xs text-gray-400 font-semibold">{blog.date}</span>
                         </div>
+                        <button
+                          className="text-sm font-semibold text-green-700 hover:text-blue-500 focus:outline-none px-3 py-1 rounded-full bg-green-50 hover:bg-blue-50 transition"
+                          onClick={() => setExpandedIndex(expandedIndex === globalIndex ? null : globalIndex)}
+                        >
+                          {expandedIndex === globalIndex ? "Hide" : "Read more"}
+                        </button>
                         {expandedIndex === globalIndex && (
-                          <div className="mt-4 p-4 bg-emerald-50 rounded-xl shadow text-gray-800 border border-emerald-100">
+                          <div className="mt-4 p-4 bg-green-50 rounded-xl shadow text-gray-800 border border-blue-100">
                             {blog.more}
                           </div>
                         )}
@@ -205,10 +206,10 @@ const BlogSection = () => {
             <button
               key={index}
               onClick={() => setCurrentIndex(index)}
-              className={`w-3 h-3 rounded-full transition-all duration-300 border border-emerald-300 ${
+              className={`w-3 h-3 rounded-full transition-all duration-300 border border-green-300 ${
                 index === currentIndex
-                  ? "bg-emerald-500 w-12"
-                  : "bg-emerald-200 hover:bg-emerald-400"
+                  ? "bg-green-500 w-12"
+                  : "bg-green-200 hover:bg-green-400"
               }`}
             />
           ))}

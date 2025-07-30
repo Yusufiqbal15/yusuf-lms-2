@@ -1,8 +1,10 @@
 
 const QuizResult = () => {
     const results = [
-        { quiz: 'React Basics', score: '8/10', date: '2025-07-25' },
-        { quiz: 'Python Logic', score: '7/10', date: '2025-07-26' },
+        { quiz: 'Spoken English Quiz', score: '9/10', date: '2025-07-25' },
+        { quiz: 'English Grammar Test', score: '8/10', date: '2025-07-26' },
+        { quiz: 'IELTS Practice', score: '7/10', date: '2025-07-27' },
+        { quiz: 'Business English Assessment', score: '10/10', date: '2025-07-28' },
     ];
 
     return (

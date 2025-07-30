@@ -11,11 +11,11 @@ const MyLiveClasses = () => {
     const [loginError, setLoginError] = useState('');
 
     const myClasses = [
-        { id: 1, title: 'React Intro', date: '2025-07-20', joined: true },
-        { id: 2, title: 'Redux Deep Dive', date: '2025-07-26', joined: false },
-        { id: 3, title: 'UI/UX Design Workshop', date: '2025-07-30', joined: false },
-        { id: 4, title: 'DevOps Fundamentals', date: '2025-07-31', joined: false },
-        { id: 5, title: 'JavaScript Deep Dive', date: '2025-08-01', joined: false },
+        { id: 1, title: 'Spoken English - Live Session', date: '2025-07-20', joined: true },
+        { id: 2, title: 'English Grammar Workshop', date: '2025-07-26', joined: false },
+        { id: 3, title: 'IELTS Preparation Q&A', date: '2025-07-30', joined: false },
+        { id: 4, title: 'Business English Communication', date: '2025-07-31', joined: false },
+        { id: 5, title: 'English for Kids - Fun Class', date: '2025-08-01', joined: false },
     ];
 
     const handleLoginChange = (e) => {
@@ -73,7 +73,7 @@ const MyLiveClasses = () => {
                         >
                             🔑 Login
                         </button>
-                        <div className="text-xs text-gray-400 text-center mt-2">Demo: soyeb / 12345</div>
+                        {/* <div className="text-xs text-gray-400 text-center mt-2">Demo: soyeb / 12345</div> */}
                     </form>
                 </div>
             </div>

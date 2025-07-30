@@ -23,7 +23,7 @@ import TakeQuiz from "./pages/Quiz/TakeQuiz";
 import Schedule from "./pages/Schedule";
 import StudentDashboard from "./pages/StudentDashboard";
 import Footer from "./components/Footer";
-
+import Lesson from "./pages/Lesson";
 
 const App = () => {
   return (
@@ -55,6 +55,7 @@ const App = () => {
         <Route path="/instructor" element={<InstructorDAshboard/>} />
         <Route path="/admin" element={<AdminPanel/>} />
         <Route path="/live-class" element={<LiveClassRoom/>} />
+        <Route path="/lesson/:id" element={<Lesson/>} />
        
        
       </Routes>

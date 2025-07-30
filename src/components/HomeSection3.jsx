@@ -1,7 +1,7 @@
 // Use public folder path for image
-const pexel3 = "/homeSec1/pixel3.jpg";
+const pexel3 = "/h2.jpg";
 const data =
-  "Our Cloud-based LMS is designed to promote e-learning and to enhance productivity and efficiency of corporate training. Its simple interface allows you to seamlessly create, manage, deliver and track online courses. Equipped with a wide range of features and integration abilities — all at an affordable price — it's one of the best LMS platforms available.";
+  "English Class Pvt Ltd offers a modern online platform for mastering English. Access live classes, grammar lessons, exam prep, and more from anywhere. Track your progress, download study materials, and earn certificates—all in one place.";
 import { useState } from "react";
 // ...existing code...
 const HomeSection3 = () => {
@@ -12,12 +12,12 @@ const HomeSection3 = () => {
         {/* Left: Text Content */}
         <div className="w-full md:w-1/2 text-center md:text-left">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-4 leading-tight">
-            <span className="bg-gradient-to-r from-indigo-600 to-blue-400 bg-clip-text text-transparent">Available as a Cloud LMS</span>
+            <span className="bg-gradient-to-r from-green-600 to-blue-400 bg-clip-text text-transparent">Your Online English Learning Platform</span>
             <br />
-            and Self-Hosted LMS
+            Study Anywhere, Anytime
           </h2>
 
-          <p className="text-lg md:text-xl text-indigo-700 font-semibold mb-6">{data}</p>
+          <p className="text-lg md:text-xl text-green-700 font-semibold mb-6">{data}</p>
 
           <button
             className="mt-2 px-6 py-2 bg-gradient-to-r from-indigo-500 to-blue-400 text-white font-bold text-lg rounded-full shadow hover:from-indigo-600 hover:to-blue-500 transition flex items-center gap-2 mx-auto md:mx-0"
@@ -28,16 +28,16 @@ const HomeSection3 = () => {
           </button>
 
           {showExtra && (
-            <div className="mt-8 p-6 bg-indigo-50 rounded-2xl shadow-xl border border-indigo-100 text-gray-800">
-              <h3 className="text-xl font-bold text-indigo-700 mb-3">Cloud LMS Advantages</h3>
+            <div className="mt-8 p-6 bg-green-50 rounded-2xl shadow-xl border border-green-100 text-gray-800">
+              <h3 className="text-xl font-bold text-green-700 mb-3">Why Learn English Online With Us?</h3>
               <ul className="list-disc pl-6 space-y-2 text-base">
-                <li>Access courses and resources from anywhere, anytime</li>
-                <li>Automatic updates and maintenance—no IT headaches</li>
-                <li>Scalable for organizations of any size</li>
-                <li>Secure data storage and backup</li>
-                <li>Integration with popular tools (Zoom, Teams, Google Workspace)</li>
-                <li>99.9% uptime and fast global performance</li>
-                <li>Dedicated support and onboarding for your team</li>
+                <li>Live interactive English classes with expert trainers</li>
+                <li>Access to recorded lessons for revision</li>
+                <li>Downloadable grammar and vocabulary worksheets</li>
+                <li>Progress tracking and completion certificates</li>
+                <li>Mobile-friendly platform for learning on the go</li>
+                <li>One-on-one doubt clearing sessions</li>
+                <li>Community forums for peer support</li>
               </ul>
             </div>
           )}
@@ -45,10 +45,8 @@ const HomeSection3 = () => {
 
         {/* Right: Image Placeholder */}
         <div className="w-full md:w-1/2 flex justify-center">
-          
-            <img src="cl.jpg" alt="cloud" className="w-full rounded-2xl shadow-xl border border-indigo-100 object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/20 via-transparent to-blue-400/10 rounded-2xl pointer-events-none" />
-          
+            <img src="/h2.jpg" alt="English online" className="w-full rounded-2xl shadow-xl border border-green-100 object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-br from-green-900/20 via-transparent to-blue-400/10 rounded-2xl pointer-events-none" />
         </div>
       </div>
     </section>

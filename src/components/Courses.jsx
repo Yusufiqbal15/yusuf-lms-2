@@ -11,145 +11,60 @@ const Courses = () => {
   const scheduleClasses = [
     {
       id: 1,
-      subject: "Mathematics",
-      description:
-        "Advanced calculus and algebra concepts with practical applications",
-      teacher: "Mr. Sharma",
+      subject: "Spoken English Mastery",
+      description: "Live demo class to improve fluency, pronunciation, and confidence in English.",
+      teacher: "Ms. Johnson",
       time: "10:00 AM",
       color: "from-green-400 to-green-600",
-      icon: (
-        <svg
-          className="w-12 h-12 sm:w-16 sm:h-16 text-white"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-          />
-        </svg>
-      ),
+      icon: null,
     },
     {
       id: 2,
-      subject: "Physics",
-      description: "Quantum mechanics and electromagnetic theory fundamentals",
-      teacher: "Dr. Patel",
+      subject: "English Grammar Essentials",
+      description: "Step-by-step grammar modules and practical exercises.",
+      teacher: "Mr. Smith",
       time: "2:00 PM",
-      color: "from-purple-400 to-purple-600",
-      icon: (
-        <svg
-          className="w-12 h-12 sm:w-16 sm:h-16 text-white"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
-          />
-        </svg>
-      ),
+      color: "from-indigo-400 to-indigo-600",
+      icon: null,
     },
     {
       id: 3,
-      subject: "English",
-      description: "Literature analysis and advanced grammar concepts",
-      teacher: "Ms. Johnson",
+      subject: "IELTS Preparation",
+      description: "Mock tests, tips, and personalized feedback for international English exams.",
+      teacher: "Ms. Patel",
       time: "4:00 PM",
-      color: "from-indigo-400 to-indigo-600",
-      icon: (
-        <svg
-          className="w-12 h-12 sm:w-16 sm:h-16 text-white"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-          />
-        </svg>
-      ),
+      color: "from-blue-400 to-blue-600",
+      icon: null,
     },
   ];
 
   const liveClasses = [
     {
       id: 1,
-      subject: "Chemistry",
-      description: "Organic chemistry reactions and molecular structures",
-      teacher: "Ms. Gupta",
+      subject: "Business English Communication",
+      description: "Live demo class for professional communication and presentation skills.",
+      teacher: "Mr. Brown",
       time: "11:00 AM",
       color: "from-red-400 to-red-600",
-      icon: (
-        <svg
-          className="w-12 h-12 sm:w-16 sm:h-16 text-white"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
-          />
-        </svg>
-      ),
+      icon: null,
     },
     {
       id: 2,
-      subject: "Biology",
-      description: "Cell biology and genetics with interactive demonstrations",
-      teacher: "Dr. Singh",
+      subject: "English for Kids - Fun Class",
+      description: "Engaging activities and games to build strong English foundations for children.",
+      teacher: "Ms. Green",
       time: "3:00 PM",
       color: "from-orange-400 to-orange-600",
-      icon: (
-        <svg
-          className="w-12 h-12 sm:w-16 sm:h-16 text-white"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"
-          />
-        </svg>
-      ),
+      icon: null,
     },
     {
       id: 3,
-      subject: "Computer Science",
-      description: "Programming fundamentals and data structures",
-      teacher: "Mr. Kumar",
+      subject: "Advanced English Literature",
+      description: "Explore classic and modern literature, improve reading comprehension.",
+      teacher: "Dr. White",
       time: "5:00 PM",
       color: "from-teal-400 to-teal-600",
-      icon: (
-        <svg
-          className="w-12 h-12 sm:w-16 sm:h-16 text-white"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-          />
-        </svg>
-      ),
+      icon: null,
     },
   ];
 
@@ -157,51 +72,45 @@ const Courses = () => {
   const [courses, setCourses] = useState([
     {
       id: 1,
-      title: "Web Development Fundamentals",
-      description:
-        "Learn the basics of HTML, CSS, and JavaScript to build your first websites.",
-      image: "/h2.jpg",
-      link: "#course-web-dev",
+      title: "Spoken English Mastery",
+      description: "Interactive live sessions to improve fluency, pronunciation, and confidence in English.",
+      image: "/se.jpg",
+      link: "#course-spoken-english",
     },
     {
       id: 2,
-      title: "Data Science with Python",
-      description:
-        "Dive into data analysis, machine learning, and visualization using Python.",
-     image: "/h3.jpg",
-      link: "#course-data-science",
+      title: "English Grammar Essentials",
+      description: "Step-by-step grammar modules and practical exercises.",
+      image: "/eg.jpg",
+      link: "#course-grammar",
     },
     {
       id: 3,
-      title: "Mobile App Development (React Native)",
-      description:
-        "Build cross-platform mobile applications for iOS and Android.",
-      image: "/h4.jpg",
-      link: "#course-mobile-app",
+      title: "IELTS Preparation",
+      description: "Mock tests, tips, and personalized feedback for international English exams.",
+      image: "/iel.jpg",
+      link: "#course-ielts",
     },
     {
       id: 4,
-      title: "Cloud Computing Essentials (AWS)",
-      description:
-        "Understand cloud concepts and deploy applications on Amazon Web Services.",
-     image: "/h5.jpg",
-      link: "#course-cloud",
+      title: "Business English Communication",
+      description: "Professional communication, email writing, and presentation skills for workplace success.",
+      image: "/be.jpg",
+      link: "#course-business-english",
     },
     {
       id: 5,
-      title: "Digital Marketing Strategies",
-      description:
-        "Master SEO, SEM, social media marketing, and content creation.",
-      image: "/h6.jpg",
-      link: "#course-digital-mkt",
+      title: "English for Kids",
+      description: "Fun and engaging classes for children to build strong English foundations.",
+      image: "/ek.jpg",
+      link: "#course-kids",
     },
     {
       id: 6,
-      title: "UI/UX Design Principles",
-      description:
-        "Create user-friendly and aesthetically pleasing interfaces.",
-      image: "/cl.jpg",
-      link: "#course-ui-ux",
+      title: "Advanced English Literature",
+      description: "Explore classic and modern literature, improve reading comprehension, and develop critical thinking skills.",
+      image: "/se.jpg",
+      link: "#course-literature",
     },
   ]);
 
@@ -303,9 +212,10 @@ const Courses = () => {
           </div>
           <button
             className={`mt-3 px-4 py-2 rounded-lg font-semibold text-white shadow transition ${isLive ? "bg-red-600 hover:bg-red-700" : "bg-blue-600 hover:bg-blue-700"}`}
-            onClick={isLive ? () => navigate('/live-class', { state: { classData } }) : undefined}
+            onClick={isLive ? () => { window.scrollTo({ top: 0, behavior: 'instant' }); navigate('/live-class'); } : undefined}
+            aria-label={isLive ? "Join Live Class" : "Book Demo"}
           >
-            {isLive ? "Join Live Class" : "Book Demo"}
+            {isLive ? "Join English Live Class" : "Book English Demo"}
           </button>
         </div>
       </div>

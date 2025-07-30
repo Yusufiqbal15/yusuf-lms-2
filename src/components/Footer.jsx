@@ -88,25 +88,19 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-white mt-[-106px] text-gray-900 py-10 px-2 sm:px-6 shadow-2xl border-t border-blue-100 w-full">
+    <footer className="bg-white text-gray-900 py-10 px-2 sm:px-6 shadow-2xl border-t border-blue-100 w-full">
       <div className="w-full mx-auto">
-        <div className="mb-6">
-          <h1 className="text-4xl font-extrabold text-center tracking-tight">
-            <span className="bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">YOUR </span>COMPANY
-          </h1>
-        </div>
-
-        {/* Grid Sections */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-10">
+        {/* Grid Sections - Professional UI */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 mb-10">
           {footerData.company.sections.map((section, index) => (
-            <div key={index} className="bg-white p-4 shadow-xl border border-blue-100">
-              <h3 className="font-bold mb-3 text-blue-500 text-lg">{section.title}</h3>
-              <ul>
+            <div key={index} className="bg-white p-0 shadow-none border-none">
+              <h3 className="font-semibold mb-2 text-gray-800 text-base uppercase tracking-wide border-b border-blue-100 pb-2">{section.title}</h3>
+              <ul className="space-y-2">
                 {section.links.map((link, linkIndex) => (
                   <li key={linkIndex}>
                     <NavLink
                       to={`/${link.key}`}
-                      className={`text-sm text-gray-700 hover:text-blue-500 transition font-medium ${
+                      className={`text-sm text-gray-600 hover:text-blue-500 transition font-medium ${
                         hoveredLink === `${index}-${linkIndex}`
                           ? "text-blue-500 underline" : ""
                       }`}
@@ -123,17 +117,17 @@ const Footer = () => {
           ))}
 
           {/* Contact Info */}
-          <div className="bg-white p-4 shadow-xl border border-blue-100">
-            <h3 className="font-bold mb-3 text-blue-500 text-lg">
+          <div className="bg-white p-0 shadow-none border-none">
+            <h3 className="font-semibold mb-2 text-gray-800 text-base uppercase tracking-wide border-b border-blue-100 pb-2">
               {footerData.company.contact.title}
             </h3>
-            <div className="text-sm text-gray-700 whitespace-pre-line mb-2">
+            <div className="text-sm text-gray-600 whitespace-pre-line mb-2">
               {footerData.company.contact.address}
             </div>
             <div className="text-sm font-semibold text-blue-700 mb-1">
               {footerData.company.contact.phone}
             </div>
-            <div className="text-sm text-gray-700 whitespace-pre-line">
+            <div className="text-sm text-gray-600 whitespace-pre-line">
               {footerData.company.contact.email}
             </div>
           </div>
@@ -163,8 +157,8 @@ const Footer = () => {
 
         {/* App Download */}
         <div className="mt-8 text-center">
-          <h3 className="font-bold mb-4 text-blue-500 text-lg">
-            Download Your Company LMS Mobile Apps for Trainees
+          <h3 className="font-semibold mb-4 text-gray-800 text-base uppercase tracking-wide">
+            Download LMS Mobile Apps for Trainees
           </h3>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <button

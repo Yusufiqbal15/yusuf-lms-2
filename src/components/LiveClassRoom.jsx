@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-// Sample students data
+// Sample students data (English class)
 const students = [
-  { id: 3, name: 'Mohd Soyeb', phone: '9988776655' },
-  { id: 1, name: 'Amit Kumar', phone: '9876543210' },
-  { id: 2, name: 'Riya Sharma', phone: '9123456789' },
-  { id: 4, name: 'Rizwan Ali', phone: '9001122334' },
+  { id: 1, name: 'Priya Singh', phone: '9876543210' },
+  { id: 2, name: 'Rahul Mehra', phone: '9123456789' },
+  { id: 3, name: 'Ayesha Khan', phone: '9988776655' },
+  { id: 4, name: 'John Brown', phone: '9001122334' },
 ];
 
 const LiveClassRoom = () => {
@@ -14,8 +14,8 @@ const LiveClassRoom = () => {
   const navigate = useNavigate();
   const [isLive, setIsLive] = useState(true);
   const [comments, setComments] = useState([
-    { id: 2, name: 'Mohd Soyeb', text: 'Ready for the class.' },
-    { id: 1, name: 'Amit Kumar', text: 'Good afternoon, sir!' },
+    { id: 1, name: 'Priya Singh', text: 'Excited to improve my English!' },
+    { id: 2, name: 'Rahul Mehra', text: 'Good afternoon, everyone!' },
   ]);
   const [commentInput, setCommentInput] = useState('');
   const [notes, setNotes] = useState('');
@@ -24,11 +24,11 @@ const LiveClassRoom = () => {
   // Get classData from navigation state
   const classData = location.state?.classData;
   // Fallbacks if not provided
-  const classTitle = classData?.subject || 'React Intro';
-  const teacher = classData?.teacher || 'Unknown Teacher';
-  const time = classData?.time || '';
+  const classTitle = classData?.subject || 'Spoken English - Live Session';
+  const teacher = classData?.teacher || 'Ms. Johnson';
+  const time = classData?.time || '16:00';
   // Use a default video if not provided
-  const videoUrl = classData?.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4';
+  const videoUrl = classData?.videoUrl || '/english-spoken-recording.mp4';
 
   // Simulate upload to recordings (localStorage)
   const handleEndClass = () => {
@@ -85,7 +85,7 @@ const LiveClassRoom = () => {
             )}
             {ended && (
               <div className="mt-4 text-green-700 font-semibold text-center">
-                Class ended. Recording is now available on the <button onClick={() => navigate('/recording')} className="underline text-blue-700 hover:text-blue-900">Recorded Classes</button> page.
+                Class ended. Recording is now available on the <button onClick={() => navigate('/recording')} className="underline text-blue-700 hover:text-blue-900">English Recorded Classes</button> page.
               </div>
             )}
           </div>

@@ -2,40 +2,40 @@ import { useState } from "react";
 
 const features = [
   {
-    title: "Effortless Course Creation & Management",
-    icon: "📘",
+    title: "Live Spoken English Classes",
+    icon: "🎤",
     description:
-      "Create courses based on different completion criteria. Add to course library for self-enrollment or request-based enrollment. Target courses to specific departments or designations.",
+      "Interactive live sessions to improve fluency, pronunciation, and confidence in speaking English with expert trainers.",
   },
   {
-    title: "Upload Course Material in Various Formats",
-    icon: "📄",
+    title: "Comprehensive Grammar Lessons",
+    icon: "�",
     description:
-      "Upload engaging content like HTML, PDF, videos, documents, image slides, Excel sheets, assignments, assessments, polls, surveys, SCORM, exams, etc.",
+      "Step-by-step grammar modules covering tenses, sentence structure, punctuation, and error correction with practical exercises.",
   },
   {
-    title: "Manage Learners & Batches",
-    icon: "👥",
+    title: "IELTS & TOEFL Exam Preparation",
+    icon: "�",
     description:
-      "Easily manage individual trainees and groups. Register, enroll, and notify via email. Bulk add using CSV import and manage batch enrollments.",
+      "Mock tests, tips, and personalized feedback for international English exams. Focus on reading, writing, listening, and speaking.",
   },
   {
-    title: "AI Proctored Exams",
-    icon: "🛡",
+    title: "Business English Training",
+    icon: "�",
     description:
-      "Conduct AI-based webcam proctored exams. Set alert intervals and capture images of unauthorized activities.",
+      "Professional communication, email writing, presentation skills, and business vocabulary for workplace success.",
   },
   {
-    title: "Recommendation Engine",
-    icon: "💡",
+    title: "English for Kids",
+    icon: "🧒",
     description:
-      "Recommend courses based on criteria like department, designation, branch, or proficiency using the AI-based recommendation engine.",
+      "Fun and engaging classes for children to build strong English foundations through games, stories, and activities.",
   },
   {
-    title: "Automation",
-    icon: "⚙",
+    title: "Advanced English Literature",
+    icon: "📖",
     description:
-      "Automate enrollments on registration, course completion, or on specific dates/times using rule-based triggers.",
+      "Explore classic and modern literature, improve reading comprehension, and develop critical thinking skills.",
   },
 ];
 
@@ -74,16 +74,16 @@ const Features = () => {
       </div>
 
       {showExtra && (
-        <div className="mt-10 p-8 bg-indigo-50 rounded-2xl shadow-xl border border-indigo-100 text-gray-800 max-w-3xl mx-auto">
-          <h3 className="text-2xl font-bold text-indigo-600 mb-4">More Features</h3>
+        <div className="mt-10 p-8 bg-green-50 rounded-2xl shadow-xl border border-green-100 text-gray-800 max-w-3xl mx-auto">
+          <h3 className="text-2xl font-bold text-green-700 mb-4">More English Course Features</h3>
           <ul className="list-disc pl-6 space-y-2 text-base">
-            <li>Gamification tools to boost learner engagement</li>
-            <li>API integrations for HRMS, CRM, and other platforms</li>
-            <li>Multi-language support for global teams</li>
-            <li>Offline access for mobile learning</li>
-            <li>Customizable notifications and reminders</li>
-            <li>Advanced security and data privacy controls</li>
-            <li>Dedicated support and onboarding assistance</li>
+            <li>Personalized learning paths for every student</li>
+            <li>Downloadable study materials and practice worksheets</li>
+            <li>Progress tracking and completion certificates</li>
+            <li>Access to recorded sessions for revision</li>
+            <li>Interactive quizzes and assignments</li>
+            <li>One-on-one doubt clearing sessions</li>
+            <li>Community forums for peer learning</li>
           </ul>
         </div>
       )}

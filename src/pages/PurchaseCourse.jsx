@@ -3,39 +3,39 @@ import { useNavigate, useParams } from 'react-router-dom';
 const courses = [
     {
         id: 1,
-        title: 'React for Beginners',
-        price: 999,
-        thumbnail: '/pic1.jpg',
+        title: 'Spoken English Mastery',
+        price: 1299,
+        thumbnail: '/se.jpg',
     },
     {
         id: 2,
-        title: 'Python Mastery',
-        price: 799,
-        thumbnail: '/pic2.jpg',
+        title: 'English Grammar Essentials',
+        price: 999,
+        thumbnail: '/eg.jpg',
     },
     {
         id: 3,
-        title: 'UI/UX Design Fundamentals',
-        price: 599,
-        thumbnail: '/pic3.jpg',
+        title: 'IELTS Preparation',
+        price: 1599,
+        thumbnail: '/iel.jpg',
     },
     {
         id: 4,
-        title: 'Devops',
-        price: 799,
-        thumbnail: '/pic7.jpg',
+        title: 'Business English Communication',
+        price: 1399,
+        thumbnail: '/be.jpg',
     },
     {
         id: 5,
-        title: 'JavaScript',
-        price: 699,
-        thumbnail: '/pic5.jpg',
+        title: 'English for Kids',
+        price: 899,
+        thumbnail: '/ek.jpg',
     },
     {
         id: 6,
-        title: 'Data Structure',
-        price: 1099,
-        thumbnail: '/pic6.jpg',
+        title: 'Advanced English Literature',
+        price: 1499,
+        thumbnail: '/se.jpg',
     }
 ];
 

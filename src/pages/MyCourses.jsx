@@ -5,51 +5,51 @@ import { Link } from 'react-router-dom';
 const courses = [
     {
         id: 1,
-        title: 'React for Beginners',
-        instructor: 'Soyeb',
+        title: 'Spoken English Mastery',
+        instructor: 'Ms. Johnson',
         progress: 75,
         enrolledDate: '2025-07-10',
-        thumbnail: '/pic7.jpg'
+        thumbnail: '/se.jpg'
     },
     {
         id: 2,
-        title: 'Python Mastery',
-        instructor: 'Rizwan',
+        title: 'English Grammar Essentials',
+        instructor: 'Mr. Smith',
         progress: 40,
         enrolledDate: '2025-07-15',
-        thumbnail: '/pic6.jpg'
+        thumbnail: '/eg.jpg'
     },
     {
         id: 3,
-        title: 'UI/UX Design Fundamentals',
-        instructor: 'Riya',
+        title: 'IELTS Preparation',
+        instructor: 'Ms. Patel',
         progress: 60,
         enrolledDate: '2025-07-18',
-        thumbnail: '/pic5.jpg'
+        thumbnail: '/iel.jpg'
     },
     {
         id: 4,
-        title: 'Devops',
-        instructor: 'Soyeb',
+        title: 'Business English Communication',
+        instructor: 'Mr. Brown',
         progress: 20,
         enrolledDate: '2025-07-20',
-        thumbnail: '/pic4.jpg'
+        thumbnail: '/be.jpg'
     },
     {
         id: 5,
-        title: 'JavaScript',
-        instructor: 'Amit',
+        title: 'English for Kids',
+        instructor: 'Ms. Green',
         progress: 90,
         enrolledDate: '2025-07-22',
-        thumbnail: '/pic2.jpg'
+        thumbnail: '/ek.jpg'
     },
     {
         id: 6,
-        title: 'Data Structure',
-        instructor: 'Unknown',
+        title: 'Advanced English Literature',
+        instructor: 'Dr. White',
         progress: 10,
         enrolledDate: '2025-07-25',
-        thumbnail: '/pic1.jpg'
+        thumbnail: '/be.jpg'
     }
 ];
 

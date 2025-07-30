@@ -2,51 +2,83 @@
 const courses = [
     {
         id: 1,
-        title: 'React for Beginners',
-        instructor: 'Soyeb',
-        price: 999,
-        thumbnail: '/pic1.jpg',
-        details: 'Covers React basics, components, props, state, hooks, and building your first app.'
+        title: 'Spoken English Mastery',
+        instructor: 'Ms. Johnson',
+        price: 799,
+        thumbnail: '/se.jpg',
+        details: 'Improve your spoken English with interactive sessions, pronunciation practice, and real-life conversations.'
     },
     {
         id: 2,
-        title: 'Python Mastery',
-        instructor: 'Rizwan',
-        price: 799,
-        thumbnail: '/pic2.jpg',
-        details: 'Learn Python from scratch, including data types, functions, OOP, and real-world projects.'
+        title: 'English Grammar Essentials',
+        instructor: 'Mr. Smith',
+        price: 699,
+        thumbnail: '/eg.jpg',
+        details: 'Master English grammar rules, sentence structure, tenses, and error correction.'
     },
     {
         id: 3,
-        title: 'UI/UX Design Fundamentals',
-        instructor: 'Riya',
-        price: 599,
-        thumbnail: '/pic3.jpg',
-        details: 'Principles of UI/UX, wireframing, prototyping, and design tools for beginners.'
+        title: 'IELTS Preparation',
+        instructor: 'Ms. Patel',
+        price: 999,
+        thumbnail: '/iel.jpg',
+        details: 'Comprehensive IELTS training including reading, writing, listening, and speaking modules.'
     },
     {
         id: 4,
-        title: 'Devops',
-        instructor: 'Soyeb',
-        price: 799,
-        thumbnail: '/pic7.jpg',
-        details: 'CICD pipelines, Docker, Kubernetes, cloud deployment, and automation basics.'
+        title: 'Business English Communication',
+        instructor: 'Mr. Brown',
+        price: 899,
+        thumbnail: '/be.jpg',
+        details: 'Learn business vocabulary, email writing, presentations, and professional communication skills.'
     },
     {
         id: 5,
-        title: 'JavaScript',
-        instructor: 'Amit',
-        price: 699,
-        thumbnail: '/pic5.jpg',
-        details: 'JavaScript ES6+, DOM manipulation, async programming, and web app development.'
+        title: 'English for Kids',
+        instructor: 'Ms. Green',
+        price: 599,
+        thumbnail: '/ek.jpg',
+        details: 'Fun and engaging English lessons for children, including stories, games, and activities.'
     },
     {
         id: 6,
-        title: 'Data Structure',
-        instructor: 'Washeem',
+        title: 'Advanced English Literature',
+        instructor: 'Dr. White',
         price: 1099,
-        thumbnail: '/pic6.jpg',
-        details: 'Arrays, linked lists, stacks, queues, trees, graphs, and algorithms.'
+        thumbnail: '/iel.jpg',
+        details: 'Explore classic and modern English literature, poetry, and critical analysis.'
+    },
+    {
+        id: 7,
+        title: 'English Vocabulary Builder',
+        instructor: 'Ms. Black',
+        price: 699,
+        thumbnail: '/be.jpg',
+        details: 'Expand your vocabulary with daily words, idioms, and usage examples.'
+    },
+    {
+        id: 8,
+        title: 'English Writing Skills',
+        instructor: 'Mr. Lee',
+        price: 899,
+        thumbnail: '/se.jpg',
+        details: 'Develop writing skills for essays, reports, creative writing, and academic papers.'
+    },
+    {
+        id: 9,
+        title: 'English Conversation Practice',
+        instructor: 'Ms. Clark',
+        price: 799,
+        thumbnail: '/ek.jpg',
+        details: 'Practice conversational English with group discussions, role plays, and feedback.'
+    },
+    {
+        id: 10,
+        title: 'English Pronunciation Clinic',
+        instructor: 'Mr. Adams',
+        price: 599,
+        thumbnail: '/eg.jpg',
+        details: 'Focus on accent reduction, clear pronunciation, and phonetics.'
     }
 ];
 
@@ -60,7 +92,7 @@ const BrowseCourse = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
             <div className="w-full max-w-6xl">
-                <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-10 drop-shadow-lg">📚 Browse Courses</h2>
+                <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-10 drop-shadow-lg">📚 English Class Pvt Ltd - Browse English Courses</h2>
                 <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 justify-center">
                     {courses.map(course => (
                         <div

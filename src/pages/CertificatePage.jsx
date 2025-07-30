@@ -42,17 +42,31 @@ const CertificatePage = () => {
     const certificates = [
         {
             id: 1,
-            title: 'React Basics',
+            title: 'Spoken English Mastery',
             issuedDate: '2025-07-25',
-            templateUrl: '/certs/react-cert.pdf',
-            verificationLink: 'https://bhoomi-lms.com/verify/123456',
+            templateUrl: '/certs/spoken-english-cert.pdf',
+            verificationLink: 'https://englishclass.com/verify/123456',
         },
         {
             id: 2,
-            title: 'Python Advanced',
+            title: 'English Grammar Essentials',
             issuedDate: '2025-07-20',
-            templateUrl: '/certs/python-cert.pdf',
-            verificationLink: 'https://bhoomi-lms.com/verify/789012',
+            templateUrl: '/certs/grammar-cert.pdf',
+            verificationLink: 'https://englishclass.com/verify/789012',
+        },
+        {
+            id: 3,
+            title: 'IELTS Preparation',
+            issuedDate: '2025-07-18',
+            templateUrl: '/certs/ielts-cert.pdf',
+            verificationLink: 'https://englishclass.com/verify/345678',
+        },
+        {
+            id: 4,
+            title: 'Business English Communication',
+            issuedDate: '2025-07-15',
+            templateUrl: '/certs/business-english-cert.pdf',
+            verificationLink: 'https://englishclass.com/verify/901234',
         },
     ];
 

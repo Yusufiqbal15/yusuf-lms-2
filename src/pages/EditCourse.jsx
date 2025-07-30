@@ -14,10 +14,10 @@ const EditCourse = () => {
     useEffect(() => {
         // TODO: Replace with API call
         const mockData = {
-            title: 'React Masterclass',
-            description: 'Learn React from scratch.',
-            category: 'web',
-            price: 1499,
+            title: 'Spoken English Mastery',
+            description: 'Interactive live sessions to improve fluency, pronunciation, and confidence in English.',
+            category: 'spoken',
+            price: 1299,
         };
         setFormData(mockData);
     }, [id]);
@@ -50,8 +50,12 @@ const EditCourse = () => {
                     <select name="category" value={formData.category} onChange={handleChange}
                         className="w-full border rounded px-3 py-2">
                         <option value="">Select Category</option>
-                        <option value="web">Web Dev</option>
-                        <option value="ai">AI/ML</option>
+                        <option value="spoken">Spoken English</option>
+                        <option value="grammar">Grammar</option>
+                        <option value="exam">IELTS/TOEFL Prep</option>
+                        <option value="business">Business English</option>
+                        <option value="kids">English for Kids</option>
+                        <option value="literature">Literature</option>
                     </select>
 
                     <input type="number" name="price" value={formData.price} onChange={handleChange}

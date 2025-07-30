@@ -9,17 +9,45 @@ const AllCourses = () => {
         const mockCourses = [
             {
                 id: '1',
-                title: 'React Masterclass',
-                category: 'Web Dev',
-                price: 1499,
-                instructor: 'Mohd Soyeb',
+                title: 'Spoken English Mastery',
+                category: 'Spoken English',
+                price: 1299,
+                instructor: 'Ms. Johnson',
             },
             {
                 id: '2',
-                title: 'Python for Data Science',
-                category: 'AI/ML',
-                price: 1999,
-                instructor: 'Soyeb',
+                title: 'English Grammar Essentials',
+                category: 'Grammar',
+                price: 999,
+                instructor: 'Mr. Smith',
+            },
+            {
+                id: '3',
+                title: 'IELTS Preparation',
+                category: 'Exam Prep',
+                price: 1599,
+                instructor: 'Ms. Patel',
+            },
+            {
+                id: '4',
+                title: 'Business English Communication',
+                category: 'Business English',
+                price: 1399,
+                instructor: 'Mr. Brown',
+            },
+            {
+                id: '5',
+                title: 'English for Kids',
+                category: 'Kids',
+                price: 899,
+                instructor: 'Ms. Green',
+            },
+            {
+                id: '6',
+                title: 'Advanced English Literature',
+                category: 'Literature',
+                price: 1499,
+                instructor: 'Dr. White',
             },
         ];
         setCourses(mockCourses);

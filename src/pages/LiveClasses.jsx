@@ -7,15 +7,39 @@ const LiveClasses = () => {
   const [recordings] = useState([
     {
       id: 1,
-      title: 'React Intro Recording',
+      title: 'Spoken English - Live Recording',
       date: '2025-07-20',
-      recording_url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      recording_url: '/english-spoken-recording.mp4',
+      pdf_url: '/pdfs/spoken-english.pdf',
+      syllabus_percent: 80,
+      lecture_percent: 60,
     },
     {
       id: 2,
-      title: 'FastAPI Setup Recording',
+      title: 'English Grammar Workshop',
       date: '2025-07-23',
-      recording_url: 'https://www.w3schools.com/html/movie.mp4',
+      recording_url: '/english-grammar-recording.mp4',
+      pdf_url: '/pdfs/grammar.pdf',
+      syllabus_percent: 50,
+      lecture_percent: 40,
+    },
+    {
+      id: 3,
+      title: 'IELTS Preparation Q&A',
+      date: '2025-07-25',
+      recording_url: '/ielts-recording.mp4',
+      pdf_url: '/pdfs/ielts.pdf',
+      syllabus_percent: 70,
+      lecture_percent: 55,
+    },
+    {
+      id: 4,
+      title: 'Business English Communication',
+      date: '2025-07-27',
+      recording_url: '/business-english-recording.mp4',
+      pdf_url: '/pdfs/business-english.pdf',
+      syllabus_percent: 60,
+      lecture_percent: 50,
     },
   ]);
   const [selected, setSelected] = useState(recordings[0]);
@@ -41,6 +65,33 @@ const LiveClasses = () => {
             </div>
             <div className="text-green-700 font-semibold text-center text-lg mb-2">{selected.title}</div>
             <div className="text-xs text-gray-500 text-center mb-4">{selected.date}</div>
+            <a
+              href={selected.pdf_url}
+              download
+              className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded transition mb-4"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download PDF
+            </a>
+            <div className="w-full flex flex-col items-center gap-2 mb-2">
+              <div className="w-full bg-gray-200 rounded-full h-4">
+                <div
+                  className="bg-green-500 h-4 rounded-full text-xs text-white flex items-center justify-center"
+                  style={{ width: `${selected.syllabus_percent}%` }}
+                >
+                  {selected.syllabus_percent}% Syllabus Completed
+                </div>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-4">
+                <div
+                  className="bg-blue-500 h-4 rounded-full text-xs text-white flex items-center justify-center"
+                  style={{ width: `${selected.lecture_percent}%` }}
+                >
+                  {selected.lecture_percent}% Lectures Studied
+                </div>
+              </div>
+            </div>
           </div>
           {/* Video List */}
           <div className="w-full md:w-80 flex flex-col gap-4">

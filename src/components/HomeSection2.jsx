@@ -2,7 +2,7 @@ import { useState } from "react";
 
 const HomeSection2 = () => {
   const features = [
-    "Experience the intuitive interface and easy-to-use course creation tools that support multiple formats. Review performance and gain insight into training impact with reports and dashboards. Gather feedback from learners using the survey tool. Track training completion with extensive reporting. Managers and trainers get access to team progress reports.",
+    "Join live Spoken English classes, master grammar, and prepare for IELTS/TOEFL with expert trainers. Track your progress, download study materials, and earn certificates. Personalized learning paths for every student.",
   ];
 
   const [showExtra, setShowExtra] = useState(false);
@@ -22,11 +22,11 @@ const HomeSection2 = () => {
         {/* Right: Text Content */}
         <div className="w-full md:w-1/2 text-center md:text-left">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 mb-4 leading-tight">
-            <span className="bg-gradient-to-r from-indigo-600 to-blue-400 bg-clip-text text-transparent">LEARNING MANAGEMENT SYSTEM</span> SIMPLIFIED!
+            <span className="bg-gradient-to-r from-green-600 to-blue-400 bg-clip-text text-transparent">ENGLISH LEARNING PLATFORM</span> FOR EVERYONE!
           </h2>
 
-          <p className="text-xl font-semibold text-indigo-700 mb-4">
-            AI-Powered Learning & Skilling LMS that helps create, manage, deliver and track Online Courses.
+          <p className="text-xl font-semibold text-green-700 mb-4">
+            English Class Pvt Ltd: Live classes, grammar, exam prep, and more. Achieve fluency and confidence with us.
           </p>
 
           <p className="text-gray-700 mb-6 text-base md:text-lg font-medium">{features}</p>
@@ -40,15 +40,15 @@ const HomeSection2 = () => {
           </button>
 
           {showExtra && (
-            <div className="mt-8 p-6 bg-indigo-50 rounded-2xl shadow-xl border border-indigo-100">
-              <h3 className="text-xl font-bold text-indigo-700 mb-3">Extra Features</h3>
+            <div className="mt-8 p-6 bg-green-50 rounded-2xl shadow-xl border border-green-100">
+              <h3 className="text-xl font-bold text-green-700 mb-3">Extra English Course Features</h3>
               <ul className="list-disc pl-6 text-gray-700 space-y-2 text-base">
-                <li>Custom branding and white-label options for your organization</li>
-                <li>Mobile-friendly design for learning on the go</li>
-                <li>Integrated video conferencing and chat tools</li>
-                <li>Advanced analytics and progress tracking</li>
-                <li>Automated certificate generation for completed courses</li>
-                <li>Role-based access for admins, instructors, and students</li>
+                <li>Access to recorded English classes for revision</li>
+                <li>Downloadable grammar and vocabulary worksheets</li>
+                <li>Interactive quizzes and assignments for practice</li>
+                <li>One-on-one doubt clearing sessions with trainers</li>
+                <li>Progress tracking and completion certificates</li>
+                <li>Community forums for peer learning and support</li>
               </ul>
             </div>
           )}

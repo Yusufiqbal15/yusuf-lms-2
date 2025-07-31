@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { FaSignInAlt, FaUserGraduate } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 
 const courses = [
@@ -55,58 +53,7 @@ const courses = [
 
 
 const MyCourses = () => {
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [form, setForm] = useState({ username: '', password: '' });
-    const [error, setError] = useState('');
 
-    const handleInput = e => setForm({ ...form, [e.target.name]: e.target.value });
-    const handleLogin = e => {
-        e.preventDefault();
-        if (!form.username || !form.password) return setError('All fields required');
-        if (form.username !== 'soyeb' || form.password !== '12345') {
-            setError('Invalid username or password');
-            return;
-        }
-        setIsLoggedIn(true);
-        setError('');
-    };
-
-    if (!isLoggedIn) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-100">
-                <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 border-t-4 border-green-400">
-                    <h2 className="text-2xl font-bold text-center text-green-800 mb-6 flex items-center justify-center">
-                        <FaUserGraduate className="mr-2" /> Student Login
-                    </h2>
-                    <form onSubmit={handleLogin} className="space-y-4">
-                        <input
-                            type="text"
-                            name="username"
-                            placeholder="Username"
-                            className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-green-300"
-                            value={form.username}
-                            onChange={handleInput}
-                        />
-                        <input
-                            type="password"
-                            name="password"
-                            placeholder="Password"
-                            className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-green-300"
-                            value={form.password}
-                            onChange={handleInput}
-                        />
-                        {error && <div className="text-red-500 text-sm text-center">{error}</div>}
-                        <button
-                            type="submit"
-                            className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded transition"
-                        >
-                            <FaSignInAlt className="inline mr-1" /> Login
-                        </button>
-                    </form>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">

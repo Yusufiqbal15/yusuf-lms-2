@@ -1,4 +1,3 @@
-// Floating WhatsApp & Call Button
 const FloatingContactButtons = ({ phone = "919999999999" }) => {
   const whatsappUrl = `https://wa.me/${phone}`;
   const callUrl = `tel:${phone}`;
@@ -27,7 +26,7 @@ import { useEffect, useState } from "react";
 
 // Images are now loaded from the public folder
 const heroPics = [
- 
+
   "/h2.jpg",
   "/h3.jpg",
   "/h4.jpg",
@@ -96,7 +95,7 @@ const HomeSection1 = () => {
 
         {/* Trusted By Carousel - Animated Right to Left */}
         <div className="w-full mt-8 relative py-6 bg-gradient-to-r from-blue-50 via-white to-green-50  overflow-hidden px-0">
-          <div className="absolute left-6 top-2 text-gray-500 font-semibold text-base z-10 bg-white px-3 py-1 rounded-full shadow ">Trusted by</div>
+          <div className="absolute left-6 top-2 text-gray-500 font-semibold text-base z-10 bg-white px-3 py-1 rounded-full shadow ">Our Courses</div>
           <div
             className="flex items-center gap-8 pt-8 "
             style={{

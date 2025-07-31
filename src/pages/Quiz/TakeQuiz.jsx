@@ -87,23 +87,45 @@ const TakeQuiz = () => {
         const percent = (score / questions.length) * 100;
         let summaryMsg = '';
         let summaryColor = '';
+        let level = '';
+        let barColor = '';
         if (percent === 100) {
             summaryMsg = 'Perfect score! 🎉';
             summaryColor = 'text-green-700';
+            level = 'Expert';
+            barColor = 'bg-green-500';
         } else if (percent >= 70) {
             summaryMsg = 'Great job!';
             summaryColor = 'text-green-600';
+            level = 'Advanced';
+            barColor = 'bg-blue-500';
         } else if (percent >= 40) {
             summaryMsg = 'Keep practicing!';
             summaryColor = 'text-yellow-600';
+            level = 'Intermediate';
+            barColor = 'bg-yellow-400';
         } else {
-            summaryMsg = 'Don\'t give up! Try again.';
+            summaryMsg = "Don't give up! Try again.";
             summaryColor = 'text-red-600';
+            level = 'Beginner';
+            barColor = 'bg-red-500';
         }
         return (
             <div className="min-h-screen bg-gradient-to-br from-yellow-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
                 <div className="w-full max-w-xl bg-white rounded-2xl shadow-lg p-8 border border-yellow-100">
                     <h2 className="text-3xl sm:text-4xl font-bold text-center text-yellow-700 mb-8 drop-shadow-lg">📊 Quiz Results</h2>
+                    {/* Level Graph */}
+                    <div className="mb-6">
+                        <div className="font-semibold text-lg text-center mb-2">Your Level: <span className={`px-3 py-1 rounded-full font-bold ${barColor} text-white`}>{level}</span></div>
+                        <div className="w-full h-6 bg-gray-200 rounded-full flex items-center">
+                            <div
+                                className={`h-6 rounded-full transition-all duration-700 flex items-center justify-end pr-2 font-bold text-white ${barColor}`}
+                                style={{ width: `${percent}%`, minWidth: '48px' }}
+                            >
+                                {Math.round(percent)}%
+                            </div>
+                        </div>
+                    </div>
                     <div className="space-y-5">
                         <div className="bg-yellow-50 rounded-xl p-5 shadow border border-yellow-100 flex flex-col sm:flex-row sm:items-center sm:justify-between">
                             <div className="text-lg font-semibold text-yellow-900">React Quiz</div>
@@ -148,6 +170,25 @@ const TakeQuiz = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
             <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg p-8 border border-green-100">
+                {/* Check Your Level Section */}
+                <div className="mb-8">
+                    <h2 className="text-2xl font-bold text-center text-green-700 mb-2">Check Your Level</h2>
+                    {/* <div className="w-full h-6 bg-gray-200 rounded-full flex items-center">
+                        <div className="h-6 rounded-full bg-gray-400 flex items-center justify-center px-3 font-bold text-white" style={{ width: '100px' }}>
+                            Beginner
+                        </div>
+                        <div className="h-6 rounded-full bg-yellow-400 flex items-center justify-center px-3 font-bold text-white ml-2" style={{ width: '100px' }}>
+                            Intermediate
+                        </div>
+                        <div className="h-6 rounded-full bg-blue-500 flex items-center justify-center px-3 font-bold text-white ml-2" style={{ width: '100px' }}>
+                            Advanced
+                        </div>
+                        <div className="h-6 rounded-full bg-green-500 flex items-center justify-center px-3 font-bold text-white ml-2" style={{ width: '100px' }}>
+                            Expert
+                        </div>
+                    </div> */}
+                    <div className="text-center text-sm text-gray-500 mt-2">Levels are determined by your quiz score after submission.</div>
+                </div>
                 <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-8 drop-shadow-lg">📝 Quiz Attempt</h2>
                 <div className="flex justify-center mb-6">
                     <Timer duration={300} />

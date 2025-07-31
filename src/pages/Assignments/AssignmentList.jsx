@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 
 const assignments = [
-    { id: 1, title: 'React Project', deadline: '2025-07-30', status: 'Pending' },
-    { id: 2, title: 'Python Analysis', deadline: '2025-08-01', status: 'Submitted' },
+    { id: 1, title: 'React Project', deadline: '2025-07-30', status: 'Pending', marks: null },
+    { id: 2, title: 'Python Analysis', deadline: '2025-08-01', status: 'Submitted', marks: 18 },
 ];
 
 const AssignmentList = () => (
@@ -28,6 +28,12 @@ const AssignmentList = () => (
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                                     <span className="font-medium">Status:</span> <span>{a.status}</span>
                                 </span>
+                                {a.status === 'Submitted' && a.marks !== null && (
+                                    <span className="inline-flex items-center gap-1 text-blue-700">
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><text x="12" y="16" textAnchor="middle" fontSize="10" fill="currentColor">{a.marks}</text></svg>
+                                        <span className="font-medium">Marks:</span> <span>{a.marks} / 20</span>
+                                    </span>
+                                )}
                             </div>
                         </div>
                         {a.status === 'Pending' && (

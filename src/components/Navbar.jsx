@@ -23,8 +23,7 @@ const Navbar = () => {
       name: "Courses",
       dropdown: [
         { key: "fullCourse", title: "Browse Courses",link:"/browse" },
-        { key: "myCourse", title: "My Courses",link:"/mycourse" },
-        { key: "createCourse", title: "Create Courses",link:"/createcourse" },
+       
         { key: "courseCategory", title: "Course Category",link:"/category" },
       ],
     },

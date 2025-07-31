@@ -1,6 +1,40 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaBookOpen, FaCertificate, FaChalkboardTeacher, FaClipboardCheck, FaSignInAlt, FaSignOutAlt, FaUserPlus, FaUsers, FaUserShield } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
+// Modal component for admin actions
+function ActionModal({ open, onClose, action, type, name, onConfirm }) {
+  if (!open) return null;
+  const actionColors = {
+    Approve: 'bg-green-600',
+    Reject: 'bg-red-600',
+    Edit: 'bg-yellow-500',
+    Remove: 'bg-red-600',
+    Delete: 'bg-red-600',
+    Issue: 'bg-green-600',
+    Revoke: 'bg-red-600',
+    View: 'bg-blue-600',
+  };
+  const color = actionColors[action] || 'bg-blue-600';
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md border-t-4 border-green-400 animate-fadeIn">
+        <h3 className="text-xl font-bold text-green-700 mb-4 text-center">{action} {type}</h3>
+        <div className="text-gray-700 text-center mb-6">
+          Are you sure you want to <span className="font-semibold text-green-700">{action.toLowerCase()}</span> <span className="font-semibold">{type}</span> <span className="font-semibold text-blue-700">'{name}'</span>?
+        </div>
+        <div className="flex justify-center gap-4">
+          <button className={`px-5 py-2 rounded font-bold text-white shadow ${color} hover:opacity-90 transition`} onClick={onConfirm}>
+            {action}
+          </button>
+          <button className="px-5 py-2 rounded font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 shadow transition" onClick={onClose}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const adminStats = [
   { id: 1, label: 'Total Students', value: 120, icon: <FaUsers className="text-blue-600 text-2xl" /> },
@@ -20,33 +54,70 @@ const tabs = [
 ];
 
 function AdminPanel() {
-  const [isAuth, setIsAuth] = useState(false);
-  const [isRegister, setIsRegister] = useState(false);
+  // Modal state
+  const [modal, setModal] = useState({ open: false, action: '', type: '', name: '' });
+  // Only one admin allowed
+  const [isAuth, setIsAuth] = useState(() => {
+    return localStorage.getItem('adminAuth') === 'true';
+  });
+  const [isRegister, setIsRegister] = useState(() => {
+    // If admin already exists, show login only
+    return !localStorage.getItem('adminUser');
+  });
   const [tab, setTab] = useState('dashboard');
   const [form, setForm] = useState({ username: '', password: '', confirm: '' });
   const [error, setError] = useState('');
+
+  // ...existing code...
+
+  // Sync isAuth with localStorage on mount
+  useEffect(() => {
+    if (localStorage.getItem('adminAuth') === 'true') {
+      setIsAuth(true);
+    }
+  }, []);
+
+  // Modal openers for each action
+  const openModal = (action, type, name) => setModal({ open: true, action, type, name });
+  const closeModal = () => setModal({ open: false, action: '', type: '', name: '' });
+  const confirmModal = () => {
+    // Here you would call backend/API for real action
+    closeModal();
+    // Optionally show a toast or notification
+  };
 
   // Mock login/register handlers
   const handleInput = e => setForm({ ...form, [e.target.name]: e.target.value });
   const handleLogin = e => {
     e.preventDefault();
     if (!form.username || !form.password) return setError('All fields required');
-    if (form.username !== 'soyeb' || form.password !== '12345') {
+    const adminUser = JSON.parse(localStorage.getItem('adminUser'));
+    if (!adminUser || form.username !== adminUser.username || form.password !== adminUser.password) {
       setError('Invalid username or password');
       return;
     }
     setIsAuth(true);
+    localStorage.setItem('adminAuth', 'true');
     setError('');
   };
   const handleRegister = e => {
     e.preventDefault();
     if (!form.username || !form.password || !form.confirm) return setError('All fields required');
     if (form.password !== form.confirm) return setError('Passwords do not match');
+    // Only allow one admin registration
+    if (localStorage.getItem('adminUser')) {
+      setError('Admin already registered. Please login.');
+      setIsRegister(false);
+      return;
+    }
+    localStorage.setItem('adminUser', JSON.stringify({ username: form.username, password: form.password }));
     setIsAuth(true);
+    localStorage.setItem('adminAuth', 'true');
     setError('');
   };
   const handleLogout = () => {
     setIsAuth(false);
+    localStorage.removeItem('adminAuth');
     setForm({ username: '', password: '', confirm: '' });
     setTab('dashboard');
   };
@@ -66,45 +137,423 @@ function AdminPanel() {
                 </div>
               ))}
             </div>
-            <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 mt-8 mb-4">
-              <button className="bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
-                <span className="text-2xl mb-2">🎥</span>
-                Start Live Class
-              </button>
-              <button className="bg-gradient-to-r from-blue-500 to-green-400 hover:from-blue-600 hover:to-green-500 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
-                <span className="text-2xl mb-2">⬆️</span>
-                Upload Recording
-              </button>
-              <button className="bg-gradient-to-r from-green-400 to-blue-500 hover:from-green-500 hover:to-blue-600 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
-                <span className="text-2xl mb-2">👥</span>
-                Manage Users
-              </button>
-              <button className="bg-gradient-to-r from-yellow-400 to-pink-500 hover:from-yellow-500 hover:to-pink-600 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
-                <span className="text-2xl mb-2">📄</span>
-                Manage Certificates
-              </button>
-              <button className="bg-gradient-to-r from-purple-400 to-blue-500 hover:from-purple-500 hover:to-blue-600 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
-                <span className="text-2xl mb-2">📚</span>
-                Manage Courses
-              </button>
-              <button className="bg-gradient-to-r from-pink-400 to-green-500 hover:from-pink-500 hover:to-green-600 text-white font-bold py-4 px-6 rounded-xl shadow flex flex-col items-center transition-colors duration-200">
-                <span className="text-2xl mb-2">📝</span>
-                Manage Assignments
-              </button>
+            {/* Full Platform Control & Management Sections */}
+            <div className="grid gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mt-8 mb-4">
+              <div className="bg-white rounded-2xl shadow-lg border border-green-100 p-8 flex flex-col gap-3">
+                <h3 className="text-lg font-bold text-green-700 mb-2">Full Platform Control</h3>
+                <ul className="list-disc ml-5 text-gray-700 text-sm">
+                  <li>Global settings & configuration</li>
+                  <li>System status & analytics</li>
+                  <li>Custom CMS pages (About, Contact, Privacy)</li>
+                </ul>
+              </div>
+              <div className="bg-white rounded-2xl shadow-lg border border-blue-100 p-8 flex flex-col gap-3">
+                <h3 className="text-lg font-bold text-blue-700 mb-2">Manage Instructors & Students</h3>
+                <ul className="list-disc ml-5 text-gray-700 text-sm">
+                  <li>View, approve, or reject instructors</li>
+                  <li>Manual student enrollment</li>
+                  <li>Bulk import/export</li>
+                  <li>Content moderation</li>
+                </ul>
+              </div>
+              <div className="bg-white rounded-2xl shadow-lg border border-purple-100 p-8 flex flex-col gap-3">
+                <h3 className="text-lg font-bold text-purple-700 mb-2">Course & Category Control</h3>
+                <ul className="list-disc ml-5 text-gray-700 text-sm">
+                  <li>Create, edit, or delete courses</li>
+                  <li>Manage categories & tags</li>
+                  <li>Approve/reject course submissions</li>
+                  <li>Assign instructors</li>
+                </ul>
+              </div>
+              <div className="bg-white rounded-2xl shadow-lg border border-yellow-100 p-8 flex flex-col gap-3">
+                <h3 className="text-lg font-bold text-yellow-700 mb-2">Commission, Revenue & Payout</h3>
+                <ul className="list-disc ml-5 text-gray-700 text-sm">
+                  <li>Set instructor commission rates</li>
+                  <li>View revenue analytics</li>
+                  <li>Manage payouts & withdrawal requests</li>
+                </ul>
+              </div>
+              <div className="bg-white rounded-2xl shadow-lg border border-pink-100 p-8 flex flex-col gap-3">
+                <h3 className="text-lg font-bold text-pink-700 mb-2">Content Moderation</h3>
+                <ul className="list-disc ml-5 text-gray-700 text-sm">
+                  <li>Review and moderate course content</li>
+                  <li>Flag inappropriate material</li>
+                  <li>Audit assignment/quiz submissions</li>
+                </ul>
+              </div>
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 flex flex-col gap-3">
+                <h3 className="text-lg font-bold text-gray-700 mb-2">Custom CMS & Legal Pages</h3>
+                <ul className="list-disc ml-5 text-gray-700 text-sm">
+                  <li>Edit About, Contact, Privacy Policy</li>
+                  <li>Manage Terms & Conditions</li>
+                  <li>Site branding & information</li>
+                </ul>
+              </div>
             </div>
-            <div className="text-center text-gray-500">Welcome to the Admin Dashboard. Use the options above to manage the LMS.</div>
+            <div className="text-center text-gray-500 mt-8">Welcome to the Admin Dashboard. Use the sections above for full control and management of the LMS platform.</div>
           </div>
         );
       case 'students':
-        return <div className="bg-white rounded-xl p-8 shadow text-center">Student management coming soon...</div>;
+        // Data for students
+        const students = [
+          { name: 'Mohd Soyeb', email: 'soyeb@email.com', status: 'Active' },
+          { name: 'Priya Singh', email: 'priya@email.com', status: 'Pending' },
+        ];
+        return (
+          <div className="bg-white rounded-xl p-8 shadow">
+            <h3 className="text-xl font-bold text-blue-700 mb-6">Manage Students</h3>
+            <div className="mb-4 flex gap-4">
+              <input type="text" placeholder="Search students..." className="border px-3 py-2 rounded w-1/2" />
+              <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Manual Enrollment</button>
+            </div>
+            {/* Table for medium/large screens */}
+            <div className="hidden sm:block">
+              <table className="w-full text-left border-collapse mb-6">
+                <thead>
+                  <tr className="bg-blue-50">
+                    <th className="py-2 px-4">Name</th>
+                    <th className="py-2 px-4">Email</th>
+                    <th className="py-2 px-4">Status</th>
+                    <th className="py-2 px-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map(s => (
+                    <tr key={s.name}>
+                      <td className="py-2 px-4">{s.name}</td>
+                      <td className="py-2 px-4">{s.email}</td>
+                      <td className="py-2 px-4">{s.status}</td>
+                      <td className="py-2 px-4 flex gap-2">
+                        {s.status === 'Active' ? (
+                          <>
+                            <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('Edit', 'Student', s.name)}>Edit</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Remove', 'Student', s.name)}>Remove</button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Approve', 'Student', s.name)}>Approve</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Student', s.name)}>Reject</button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {/* Cards for small screens */}
+            <div className="sm:hidden grid grid-cols-1 gap-4">
+              {students.map(s => (
+                <div key={s.name} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-blue-50">
+                  <div className="font-bold text-lg text-blue-700">{s.name}</div>
+                  <div className="text-sm text-gray-700">Email: {s.email}</div>
+                  <div className="text-sm text-gray-700">Status: <span className={`font-semibold ${s.status === 'Active' ? 'text-green-600' : 'text-yellow-600'}`}>{s.status}</span></div>
+                  <div className="flex gap-2 mt-2 flex-wrap">
+                    {s.status === 'Active' ? (
+                      <>
+                        <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('Edit', 'Student', s.name)}>Edit</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Remove', 'Student', s.name)}>Remove</button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Approve', 'Student', s.name)}>Approve</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Student', s.name)}>Reject</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
       case 'courses':
-        return <div className="bg-white rounded-xl p-8 shadow text-center">Course management coming soon...</div>;
+        const courses = [
+          { course: 'Spoken English Mastery', category: 'English', instructor: 'Soyeb', status: 'Pending' },
+          { course: 'IELTS Preparation', category: 'Exam Prep', instructor: 'Active', status: 'Active' },
+        ];
+        return (
+          <div className="bg-white rounded-xl p-8 shadow">
+            <h3 className="text-xl font-bold text-purple-700 mb-6">Manage Courses & Categories</h3>
+            <div className="mb-4 flex gap-4">
+              <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Add Course</button>
+              <button className="bg-blue-500 text-white px-4 py-2 rounded font-semibold">Add Category</button>
+            </div>
+            <div className="hidden sm:block">
+              <table className="w-full text-left border-collapse mb-6">
+                <thead>
+                  <tr className="bg-purple-50">
+                    <th className="py-2 px-4">Course</th>
+                    <th className="py-2 px-4">Category</th>
+                    <th className="py-2 px-4">Instructor</th>
+                    <th className="py-2 px-4">Status</th>
+                    <th className="py-2 px-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {courses.map(c => (
+                    <tr key={c.course}>
+                      <td className="py-2 px-4">{c.course}</td>
+                      <td className="py-2 px-4">{c.category}</td>
+                      <td className="py-2 px-4">{c.instructor}</td>
+                      <td className="py-2 px-4">{c.status}</td>
+                      <td className="py-2 px-4 flex gap-2">
+                        {c.status === 'Active' ? (
+                          <>
+                            <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('Edit', 'Course', c.course)}>Edit</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Delete', 'Course', c.course)}>Delete</button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Approve', 'Course', c.course)}>Approve</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Course', c.course)}>Reject</button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="sm:hidden grid grid-cols-1 gap-4">
+              {courses.map(c => (
+                <div key={c.course} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-purple-50">
+                  <div className="font-bold text-lg text-purple-700">{c.course}</div>
+                  <div className="text-sm text-gray-700">Category: {c.category}</div>
+                  <div className="text-sm text-gray-700">Instructor: {c.instructor}</div>
+                  <div className="text-sm text-gray-700">Status: <span className={`font-semibold ${c.status === 'Active' ? 'text-green-600' : 'text-yellow-600'}`}>{c.status}</span></div>
+                  <div className="flex gap-2 mt-2 flex-wrap">
+                    {c.status === 'Active' ? (
+                      <>
+                        <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('Edit', 'Course', c.course)}>Edit</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Delete', 'Course', c.course)}>Delete</button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Approve', 'Course', c.course)}>Approve</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Course', c.course)}>Reject</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
       case 'assignments':
-        return <div className="bg-white rounded-xl p-8 shadow text-center">Assignment management coming soon...</div>;
+        const assignments = [
+          { title: 'React Project', course: 'Spoken English Mastery', status: 'Pending' },
+          { title: 'Python Analysis', course: 'IELTS Preparation', status: 'Active' },
+        ];
+        return (
+          <div className="bg-white rounded-xl p-8 shadow">
+            <h3 className="text-xl font-bold text-pink-700 mb-6">Manage Assignments</h3>
+            {/* Add Assignment button for medium/large screens */}
+            <div className="mb-4 flex gap-4 hidden sm:flex">
+              <Link to="/create-assignment">
+              <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Add Assignment</button>
+            </Link></div>
+            {/* Add Assignment button centered for small screens */}
+            <div className="mb-4 sm:hidden flex justify-center">
+              <Link to="/create-assignment">
+                <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Add Assignment</button>
+              </Link>
+            </div>
+            <div className="hidden sm:block">
+              <table className="w-full text-left border-collapse mb-6">
+                <thead>
+                  <tr className="bg-pink-50">
+                    <th className="py-2 px-4">Title</th>
+                    <th className="py-2 px-4">Course</th>
+                    <th className="py-2 px-4">Status</th>
+                    <th className="py-2 px-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {assignments.map(a => (
+                    <tr key={a.title}>
+                      <td className="py-2 px-4">{a.title}</td>
+                      <td className="py-2 px-4">{a.course}</td>
+                      <td className="py-2 px-4">{a.status}</td>
+                      <td className="py-2 px-4 flex gap-2">
+                        {a.status === 'Active' ? (
+                          <>
+                            <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('Edit', 'Assignment', a.title)}>Edit</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Delete', 'Assignment', a.title)}>Delete</button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Approve', 'Assignment', a.title)}>Approve</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Assignment', a.title)}>Reject</button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="sm:hidden grid grid-cols-1 gap-4">
+              {assignments.map(a => (
+                <div key={a.title} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-pink-50">
+                  <div className="font-bold text-lg text-pink-700">{a.title}</div>
+                  <div className="text-sm text-gray-700">Course: {a.course}</div>
+                  <div className="text-sm text-gray-700">Status: <span className={`font-semibold ${a.status === 'Active' ? 'text-green-600' : 'text-yellow-600'}`}>{a.status}</span></div>
+                  <div className="flex gap-2 mt-2 flex-wrap">
+                    {a.status === 'Active' ? (
+                      <>
+                        <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('Edit', 'Assignment', a.title)}>Edit</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Delete', 'Assignment', a.title)}>Delete</button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Approve', 'Assignment', a.title)}>Approve</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Assignment', a.title)}>Reject</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
       case 'instructors':
-        return <div className="bg-white rounded-xl p-8 shadow text-center">Instructor management coming soon...</div>;
+        const instructors = [
+          { name: 'Soyeb', email: 'soyeb@email.com', status: 'Pending' },
+          { name: 'Ajay', email: 'ajay@email.com', status: 'Active' },
+        ];
+        return (
+          <div className="bg-white rounded-xl p-8 shadow">
+            <h3 className="text-xl font-bold text-green-700 mb-6">Manage Instructors</h3>
+            <div className="mb-4 flex gap-4">
+              <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Add Instructor</button>
+            </div>
+            <div className="hidden sm:block">
+              <table className="w-full text-left border-collapse mb-6">
+                <thead>
+                  <tr className="bg-green-50">
+                    <th className="py-2 px-4">Name</th>
+                    <th className="py-2 px-4">Email</th>
+                    <th className="py-2 px-4">Status</th>
+                    <th className="py-2 px-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {instructors.map(i => (
+                    <tr key={i.name}>
+                      <td className="py-2 px-4">{i.name}</td>
+                      <td className="py-2 px-4">{i.email}</td>
+                      <td className="py-2 px-4">{i.status}</td>
+                      <td className="py-2 px-4 flex gap-2">
+                        {i.status === 'Active' ? (
+                          <>
+                            <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('Edit', 'Instructor', i.name)}>Edit</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Remove', 'Instructor', i.name)}>Remove</button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Approve', 'Instructor', i.name)}>Approve</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Instructor', i.name)}>Reject</button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="sm:hidden grid grid-cols-1 gap-4">
+              {instructors.map(i => (
+                <div key={i.name} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-green-50">
+                  <div className="font-bold text-lg text-green-700">{i.name}</div>
+                  <div className="text-sm text-gray-700">Email: {i.email}</div>
+                  <div className="text-sm text-gray-700">Status: <span className={`font-semibold ${i.status === 'Active' ? 'text-green-600' : 'text-yellow-600'}`}>{i.status}</span></div>
+                  <div className="flex gap-2 mt-2 flex-wrap">
+                    {i.status === 'Active' ? (
+                      <>
+                        <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('Edit', 'Instructor', i.name)}>Edit</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Remove', 'Instructor', i.name)}>Remove</button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Approve', 'Instructor', i.name)}>Approve</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Instructor', i.name)}>Reject</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
       case 'certificates':
-        return <div className="bg-white rounded-xl p-8 shadow text-center">Certificate management coming soon...</div>;
+        const certificates = [
+          { title: 'Spoken English Mastery Certificate', student: 'Mohd Soyeb', status: 'Issued' },
+          { title: 'IELTS Preparation Certificate', student: 'Amit', status: 'Pending' },
+        ];
+        return (
+          <div className="bg-white rounded-xl p-8 shadow">
+            <h3 className="text-xl font-bold text-yellow-700 mb-6">Manage Certificates</h3>
+            <div className="mb-4 flex gap-4">
+              <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Add Certificate</button>
+            </div>
+            <div className="hidden sm:block">
+              <table className="w-full text-left border-collapse mb-6">
+                <thead>
+                  <tr className="bg-yellow-50">
+                    <th className="py-2 px-4">Title</th>
+                    <th className="py-2 px-4">Student</th>
+                    <th className="py-2 px-4">Status</th>
+                    <th className="py-2 px-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {certificates.map(c => (
+                    <tr key={c.title}>
+                      <td className="py-2 px-4">{c.title}</td>
+                      <td className="py-2 px-4">{c.student}</td>
+                      <td className="py-2 px-4">{c.status}</td>
+                      <td className="py-2 px-4 flex gap-2">
+                        {c.status === 'Issued' ? (
+                          <>
+                            <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('View', 'Certificate', c.title)}>View</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Revoke', 'Certificate', c.title)}>Revoke</button>
+                          </>
+                        ) : (
+                          <>
+                            <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Issue', 'Certificate', c.title)}>Issue</button>
+                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Certificate', c.title)}>Reject</button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="sm:hidden grid grid-cols-1 gap-4">
+              {certificates.map(c => (
+                <div key={c.title} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-yellow-50">
+                  <div className="font-bold text-lg text-yellow-700">{c.title}</div>
+                  <div className="text-sm text-gray-700">Student: {c.student}</div>
+                  <div className="text-sm text-gray-700">Status: <span className={`font-semibold ${c.status === 'Issued' ? 'text-green-600' : 'text-yellow-600'}`}>{c.status}</span></div>
+                  <div className="flex gap-2 mt-2 flex-wrap">
+                    {c.status === 'Issued' ? (
+                      <>
+                        <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('View', 'Certificate', c.title)}>View</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Revoke', 'Certificate', c.title)}>Revoke</button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Issue', 'Certificate', c.title)}>Issue</button>
+                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Certificate', c.title)}>Reject</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
       default:
         return null;
     }
@@ -126,6 +575,7 @@ function AdminPanel() {
               className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-green-300"
               value={form.username}
               onChange={handleInput}
+              disabled={!isRegister && !localStorage.getItem('adminUser')}
             />
             <input
               type="password"
@@ -154,12 +604,14 @@ function AdminPanel() {
             </button>
           </form>
           <div className="mt-4 text-center">
-            <button
-              className="text-blue-600 hover:underline text-sm"
-              onClick={() => { setIsRegister(r => !r); setError(''); }}
-            >
-              {isRegister ? 'Already have an account? Login' : "Don't have an account? Register"}
-            </button>
+            {(!localStorage.getItem('adminUser')) && (
+              <button
+                className="text-blue-600 hover:underline text-sm"
+                onClick={() => { setIsRegister(r => !r); setError(''); }}
+              >
+                {isRegister ? 'Already have an account? Login' : "Don't have an account? Register"}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -193,6 +645,14 @@ function AdminPanel() {
           ))}
         </div>
         {renderTab()}
+        <ActionModal
+          open={modal.open}
+          onClose={closeModal}
+          action={modal.action}
+          type={modal.type}
+          name={modal.name}
+          onConfirm={confirmModal}
+        />
       </div>
     </div>
   );

@@ -41,7 +41,7 @@ const Footer = () => {
           title: "Courses",
           links: [
             { key: "browse", title: "Browse Courses" },
-            { key: "mycourse", title: "My Courses" },
+            // { key: "mycourse", title: "My Courses" },
             { key: "createcourse", title: "Create Courses" },
             { key: "category", title: "Course Category" },
           ],

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FaBook, FaCertificate, FaChalkboardTeacher, FaClipboardList, FaSignInAlt, FaUserGraduate } from 'react-icons/fa';
-
+import { Link } from 'react-router-dom';
 const stats = [
   {
     id: 1,
@@ -187,7 +187,7 @@ const StudentDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
-      <div className="w-full max-w-5xl">
+      <div className="w-full max-w-6xl">
         <div className="flex justify-end mb-4">
           <button
             className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded shadow transition"
@@ -197,7 +197,9 @@ const StudentDashboard = () => {
           </button>
         </div>
         <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-10 drop-shadow-lg">👩‍🎓 Student Dashboard</h2>
-        <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 justify-center">
+
+        {/* Stats Overview */}
+        <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 justify-center mb-12">
           {stats.map(stat => (
             <div
               key={stat.id}
@@ -208,6 +210,132 @@ const StudentDashboard = () => {
               <div className="text-base text-gray-600 text-center font-medium">{stat.label}</div>
             </div>
           ))}
+        </div>
+
+        {/* My Courses */}
+        <div className="bg-white rounded-2xl shadow-lg border border-green-100 mb-10 p-8">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-bold text-green-700">My Courses</h3>
+            <Link to="/mycourse"> <button className="bg-green-500 hover:bg-green-600 text-white font-semibold px-4 py-2 rounded shadow transition">
+              My Course
+            </button></Link>
+          </div>
+          <ul className="space-y-3">
+            <li className="flex justify-between items-center">
+              <span className="font-medium text-green-900">Spoken English Mastery</span>
+              <span className="bg-green-100 text-green-700 px-3 py-1 rounded">Ongoing</span>
+            </li>
+            <li className="flex justify-between items-center">
+              <span className="font-medium text-green-900">IELTS Preparation</span>
+              <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded">Upcoming</span>
+            </li>
+            <li className="flex justify-between items-center">
+              <span className="font-medium text-green-900">Business English Communication</span>
+              <span className="bg-gray-100 text-gray-700 px-3 py-1 rounded">Completed</span>
+            </li>
+          </ul>
+        </div>
+
+        {/* Upcoming Live Classes */}
+        <div className="bg-white rounded-2xl shadow-lg border border-blue-100 mb-10 p-8">
+          <h3 className="text-xl font-bold text-blue-700 mb-6">Upcoming Live Classes</h3>
+          <ul className="space-y-3">
+            <li className="flex justify-between items-center">
+              <span className="font-medium text-blue-900">IELTS Speaking Practice</span>
+              <span className="text-sm text-gray-600">Aug 2, 2025 - 7:00 PM</span>
+              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded">Join</button>
+            </li>
+            <li className="flex justify-between items-center">
+              <span className="font-medium text-blue-900">Business Email Writing</span>
+              <span className="text-sm text-gray-600">Aug 3, 2025 - 6:00 PM</span>
+              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded">Join</button>
+            </li>
+          </ul>
+        </div>
+
+        {/* Progress Report */}
+        <div className="bg-white rounded-2xl shadow-lg border border-yellow-100 mb-10 p-8">
+          <h3 className="text-xl font-bold text-yellow-700 mb-6">Progress Report</h3>
+          <div className="flex flex-col sm:flex-row gap-6">
+            <div className="flex-1">
+              <div className="font-medium text-gray-700 mb-2">Course Completion</div>
+              <div className="w-full bg-gray-200 rounded-full h-4 mb-2">
+                <div className="bg-green-500 h-4 rounded-full" style={{ width: '75%' }}></div>
+              </div>
+              <div className="text-sm text-gray-500">75% completed</div>
+            </div>
+            <div className="flex-1">
+              <div className="font-medium text-gray-700 mb-2">Assignments</div>
+              <div className="w-full bg-gray-200 rounded-full h-4 mb-2">
+                <div className="bg-blue-500 h-4 rounded-full" style={{ width: '60%' }}></div>
+              </div>
+              <div className="text-sm text-gray-500">60% submitted</div>
+            </div>
+            <div className="flex-1">
+              <div className="font-medium text-gray-700 mb-2">Live Classes</div>
+              <div className="w-full bg-gray-200 rounded-full h-4 mb-2">
+                <div className="bg-purple-500 h-4 rounded-full" style={{ width: '40%' }}></div>
+              </div>
+              <div className="text-sm text-gray-500">40% attended</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Certificates Wallet / Purchase History */}
+        <div className="bg-white rounded-2xl shadow-lg border border-green-100 mb-10 p-8">
+          <h3 className="text-xl font-bold text-green-700 mb-6">Certificates Wallet & Purchase History</h3>
+          <ul className="space-y-3">
+            <li className="flex justify-between items-center">
+              <span className="font-medium text-green-900">Spoken English Mastery Certificate</span>
+              <button className="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded">View</button>
+            </li>
+            <li className="flex justify-between items-center">
+              <span className="font-medium text-green-900">IELTS Preparation Certificate</span>
+              <button className="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded">View</button>
+            </li>
+            <li className="flex justify-between items-center">
+              <span className="font-medium text-green-900">Business English Communication Certificate</span>
+              <button className="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded">View</button>
+            </li>
+          </ul>
+          <div className="mt-6">
+            <h4 className="text-lg font-semibold text-gray-700 mb-2">Purchase History</h4>
+            <ul className="space-y-2">
+              <li className="flex justify-between items-center text-sm">
+                <span>Spoken English Mastery</span>
+                <span className="text-gray-500">Purchased on 2025-07-01</span>
+              </li>
+              <li className="flex justify-between items-center text-sm">
+                <span>IELTS Preparation</span>
+                <span className="text-gray-500">Purchased on 2025-07-10</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Support Ticket System */}
+        <div className="bg-white rounded-2xl shadow-lg border border-red-100 mb-10 p-8">
+          <h3 className="text-xl font-bold text-red-700 mb-6">Support Ticket System</h3>
+          <form className="space-y-4">
+            <input
+              type="text"
+              name="subject"
+              placeholder="Subject"
+              className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-red-300"
+            />
+            <textarea
+              name="message"
+              placeholder="Describe your issue..."
+              className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-red-300"
+              rows={3}
+            />
+            <button
+              type="submit"
+              className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 rounded transition"
+            >
+              Submit Ticket
+            </button>
+          </form>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { FaBookOpen, FaCertificate, FaChalkboardTeacher, FaClipboardCheck, FaSignInAlt, FaUserGraduate, FaUsers } from 'react-icons/fa';
+import { useState, useEffect } from 'react';
+import { FaBookOpen, FaCertificate, FaChalkboardTeacher, FaClipboardCheck, FaSignInAlt, FaUserGraduate, FaUsers, FaUserPlus } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 const instructorStats = [
   {
@@ -63,20 +63,269 @@ const managementSections = [
 ];
 
 const InstructorDAshboard = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [form, setForm] = useState({ username: '', password: '' });
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    return localStorage.getItem('instructorToken') !== null;
+  });
+  const [isRegister, setIsRegister] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
+  const [stats, setStats] = useState(null);
+  const [instructorName, setInstructorName] = useState('');
+  const [students, setStudents] = useState([]);
+  const [studentsLoading, setStudentsLoading] = useState(false);
+  const [evaluations, setEvaluations] = useState([]);
+  const [evaluationsLoading, setEvaluationsLoading] = useState(false);
+
+  // Check authentication on mount
+  useEffect(() => {
+    if (isLoggedIn) {
+      fetchDashboardData();
+      fetchStudentData();
+      fetchEvaluationData();
+    }
+  }, [isLoggedIn]);
+
+  // Fetch instructor dashboard data
+  const fetchDashboardData = async () => {
+    try {
+      const token = localStorage.getItem('instructorToken');
+      const response = await fetch('http://127.0.0.1:8000/instructor/dashboard', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Dashboard response data:', data);
+        setStats(data.stats);
+        
+        // Extract instructor name from the dashboard response
+        if (data.instructor && data.instructor.name) {
+          console.log('Found instructor name in dashboard:', data.instructor.name);
+          setInstructorName(data.instructor.name);
+          
+          // Update localStorage with the instructor name
+          const existingUser = JSON.parse(localStorage.getItem('instructorUser') || '{}');
+          localStorage.setItem('instructorUser', JSON.stringify({
+            ...existingUser,
+            name: data.instructor.name
+          }));
+        } else {
+          console.log('No instructor name found in dashboard response, instructor data:', data.instructor);
+          // Fallback to localStorage
+          const instructorUser = localStorage.getItem('instructorUser');
+          if (instructorUser) {
+            const userData = JSON.parse(instructorUser);
+            console.log('Using fallback name from localStorage:', userData.name);
+            setInstructorName(userData.name || 'Instructor');
+          }
+        }
+      } else {
+        console.error('Failed to fetch dashboard data, status:', response.status);
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    }
+  };
+
+  // Fetch student data for instructor's courses
+  const fetchStudentData = async () => {
+    setStudentsLoading(true);
+    try {
+      const token = localStorage.getItem('instructorToken');
+      const response = await fetch('http://127.0.0.1:8000/instructor/students', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Students data:', data);
+        setStudents(data);
+        
+        // Refresh dashboard stats after fetching students
+        fetchDashboardData();
+      } else {
+        console.error('Failed to fetch students data, status:', response.status);
+        setStudents([]); // Set empty array on error
+      }
+    } catch (error) {
+      console.error('Error fetching students data:', error);
+      setStudents([]); // Set empty array on error
+    } finally {
+      setStudentsLoading(false);
+    }
+  };
+
+  // Fetch evaluation data for instructor's assignments and quizzes
+  const fetchEvaluationData = async () => {
+    setEvaluationsLoading(true);
+    try {
+      const token = localStorage.getItem('instructorToken');
+      const response = await fetch('http://127.0.0.1:8000/instructor/evaluations', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Evaluations data:', data);
+        setEvaluations(data);
+      } else {
+        console.error('Failed to fetch evaluations data, status:', response.status);
+        setEvaluations([]); // Set empty array on error
+      }
+    } catch (error) {
+      console.error('Error fetching evaluations data:', error);
+      setEvaluations([]); // Set empty array on error
+    } finally {
+      setEvaluationsLoading(false);
+    }
+  };
 
   const handleInput = e => setForm({ ...form, [e.target.name]: e.target.value });
-  const handleLogin = e => {
+  
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (!form.username || !form.password) return setError('All fields required');
-    if (form.username !== 'soyeb' || form.password !== '12345') {
-      setError('Invalid username or password');
-      return;
-    }
-    setIsLoggedIn(true);
+    if (!form.email || !form.password) return setError('All fields required');
+    
+    setLoading(true);
     setError('');
+    
+    try {
+      console.log('Attempting login with:', { email: form.email, password: '***' });
+      
+      const response = await fetch('http://127.0.0.1:8000/instructor/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: form.email,
+          password: form.password
+        })
+      });
+      
+      const data = await response.json();
+      console.log('Login response:', { status: response.status, data });
+      
+      if (response.ok) {
+        // Store instructor token
+        localStorage.setItem('instructorToken', data.access_token);
+        
+        // Decode token to get user info
+        const tokenPayload = JSON.parse(atob(data.access_token.split('.')[1]));
+        console.log('Token payload:', tokenPayload);
+        
+        localStorage.setItem('instructorUser', JSON.stringify({
+          name: tokenPayload.name || tokenPayload.email.split('@')[0],
+          email: tokenPayload.email,
+          role: tokenPayload.role,
+          user_id: tokenPayload.user_id
+        }));
+        
+        console.log('Setting instructor name to:', tokenPayload.name || tokenPayload.email.split('@')[0]);
+        setInstructorName(tokenPayload.name || tokenPayload.email.split('@')[0]);
+        setIsLoggedIn(true);
+        setError('');
+        console.log('Instructor login successful:', tokenPayload);
+      } else {
+        console.error('Login failed:', data);
+        setError(data.detail || 'Login failed');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      setError('Failed to connect to server');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    if (!form.name || !form.email || !form.password || !form.confirm) {
+      return setError('All fields required');
+    }
+    if (form.password !== form.confirm) {
+      return setError('Passwords do not match');
+    }
+    
+    setLoading(true);
+    setError('');
+    
+    try {
+      console.log('Attempting registration with:', { 
+        name: form.name, 
+        email: form.email, 
+        password: '***',
+        role: 'instructor' 
+      });
+      
+      const response = await fetch('http://127.0.0.1:8000/instructor/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          password: form.password,
+          role: 'instructor'
+        })
+      });
+      
+      const data = await response.json();
+      console.log('Registration response:', { status: response.status, data });
+      
+      if (response.ok) {
+        // Store instructor token
+        localStorage.setItem('instructorToken', data.access_token);
+        
+        // Decode token to get user info
+        const tokenPayload = JSON.parse(atob(data.access_token.split('.')[1]));
+        
+        localStorage.setItem('instructorUser', JSON.stringify({
+          name: form.name,
+          email: tokenPayload.email,
+          role: tokenPayload.role,
+          user_id: tokenPayload.user_id
+        }));
+        
+        setInstructorName(form.name);
+        setIsLoggedIn(true);
+        setError('');
+        console.log('Instructor registration successful:', tokenPayload);
+        console.log('Remember these credentials for future login:');
+        console.log('Email:', form.email);
+        console.log('Password:', form.password);
+      } else {
+        console.error('Registration failed:', data);
+        setError(data.detail || 'Registration failed');
+      }
+    } catch (error) {
+      console.error('Registration error:', error);
+      setError('Failed to connect to server');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    localStorage.removeItem('instructorToken');
+    localStorage.removeItem('instructorUser');
+    setForm({ name: '', email: '', password: '', confirm: '' });
+    setStats(null);
+    setInstructorName('');
+    setStudents([]);
+    setEvaluations([]);
   };
 
   if (!isLoggedIn) {
@@ -84,16 +333,28 @@ const InstructorDAshboard = () => {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-100">
         <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 border-t-4 border-green-400">
           <h2 className="text-2xl font-bold text-center text-green-800 mb-6 flex items-center justify-center">
-            <FaUserGraduate className="mr-2" /> Instructor Login
+            <FaUserGraduate className="mr-2" /> Instructor {isRegister ? 'Register' : 'Login'}
           </h2>
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={isRegister ? handleRegister : handleLogin} className="space-y-4">
+            {isRegister && (
+              <input
+                type="text"
+                name="name"
+                placeholder="Full Name"
+                className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-green-300"
+                value={form.name}
+                onChange={handleInput}
+                disabled={loading}
+              />
+            )}
             <input
-              type="text"
-              name="username"
-              placeholder="Username"
+              type="email"
+              name="email"
+              placeholder="Email Address"
               className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-green-300"
-              value={form.username}
+              value={form.email}
               onChange={handleInput}
+              disabled={loading}
             />
             <input
               type="password"
@@ -102,15 +363,42 @@ const InstructorDAshboard = () => {
               className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-green-300"
               value={form.password}
               onChange={handleInput}
+              disabled={loading}
             />
+            {isRegister && (
+              <input
+                type="password"
+                name="confirm"
+                placeholder="Confirm Password"
+                className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-green-300"
+                value={form.confirm}
+                onChange={handleInput}
+                disabled={loading}
+              />
+            )}
             {error && <div className="text-red-500 text-sm text-center">{error}</div>}
             <button
               type="submit"
-              className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded transition"
+              disabled={loading}
+              className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded transition disabled:opacity-50"
             >
-              <FaSignInAlt className="inline mr-1" /> Login
+              {loading ? 'Please wait...' : (
+                <>
+                  {isRegister ? <FaUserPlus className="inline mr-1" /> : <FaSignInAlt className="inline mr-1" />} 
+                  {isRegister ? 'Create Instructor Account' : 'Login'}
+                </>
+              )}
             </button>
           </form>
+          <div className="mt-4 text-center">
+            <button
+              className="text-blue-600 hover:underline text-sm"
+              onClick={() => { setIsRegister(!isRegister); setError(''); }}
+              disabled={loading}
+            >
+              {isRegister ? 'Already have an account? Login' : "Don't have an account? Register"}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -119,9 +407,42 @@ const InstructorDAshboard = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
       <div className="w-full max-w-6xl">
-        <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-10 drop-shadow-lg">👨‍🏫 Instructor Dashboard</h2>
+        <div className="flex justify-between items-center mb-10">
+          <h2 className="text-3xl sm:text-4xl font-bold text-green-800 drop-shadow-lg">
+            👨‍🏫 {instructorName ? `${instructorName}'s Dashboard` : 'Instructor Dashboard'}
+          </h2>
+          <div className="flex gap-3">
+            <button
+              onClick={fetchDashboardData}
+              className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-semibold"
+            >
+              Refresh Stats
+            </button>
+            <button
+              onClick={handleLogout}
+              className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded font-semibold"
+            >
+              Logout
+            </button>
+          </div>
+        </div>
         <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 mb-12">
-          {instructorStats.map(stat => (
+          {stats ? Object.entries({
+            'Courses Taught': stats.courses_taught,
+            'Assignments Created': stats.assignments_created,
+            'Students Enrolled': stats.students_enrolled,
+            'Live Classes Hosted': stats.live_classes_hosted,
+            'Certificates Issued': stats.certificates_issued,
+          }).map(([label, value], index) => (
+            <div
+              key={index}
+              className="bg-white border border-green-100 p-7 rounded-2xl shadow-lg flex flex-col items-center hover:shadow-2xl transition-shadow duration-300"
+            >
+              <div className="mb-2">{instructorStats[index]?.icon}</div>
+              <div className="text-2xl font-bold text-green-900 mb-1">{value}</div>
+              <div className="text-base text-gray-600 text-center font-medium">{label}</div>
+            </div>
+          )) : instructorStats.map(stat => (
             <div
               key={stat.id}
               className="bg-white border border-green-100 p-7 rounded-2xl shadow-lg flex flex-col items-center hover:shadow-2xl transition-shadow duration-300"
@@ -134,12 +455,41 @@ const InstructorDAshboard = () => {
         </div>
 
         {/* Course Creation & Analytics */}
-        <div className="bg-white rounded-2xl shadow-lg border border-green-100 mb-10 p-8">
+      <div className="bg-white rounded-xl shadow border border-green-100 p-4 sm:p-6">
           <h3 className="text-xl font-bold text-green-700 mb-6">Course Creation & Analytics</h3>
           <div className="flex flex-col gap-4">
-            <Link to="/createcourse">
-              <button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-semibold w-fit">Create New Course</button>
-            </Link>
+            <div className="flex flex-wrap gap-4">
+              <Link to="/createcourse">
+                <button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-semibold">
+                  Create New Course
+                </button>
+              </Link>
+              <Link to="/schedule">
+                <button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-semibold">
+                  Create Schedule Classes
+                </button>
+              </Link>
+              <Link to="/create-assignment">
+                <button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-semibold">
+                  Create Assignment
+                </button>
+              </Link>
+              <Link to="/create">
+                <button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-semibold">
+                  Create Quiz
+                </button>
+              </Link>
+              <Link to="/grades">
+                <button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-semibold">
+                  Assignment Grades
+                </button>
+              </Link>
+               <Link to="/create-class">
+                <button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-semibold">
+                  Create Class
+                </button>
+              </Link>
+            </div>
             <div className="mt-4">
               <div className="font-medium text-gray-700 mb-2">Course Analytics</div>
               <div className="w-full bg-gray-200 rounded-full h-4 mb-2">
@@ -151,135 +501,167 @@ const InstructorDAshboard = () => {
         </div>
 
         {/* Student List & Report */}
-        <div className="bg-white rounded-2xl shadow-lg border border-blue-100 mb-10 p-8">
-          <h3 className="text-xl font-bold text-blue-700 mb-6">Student List & Report</h3>
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-blue-50">
-                <th className="py-2 px-4 font-semibold text-gray-700">Name</th>
-                <th className="py-2 px-4 font-semibold text-gray-700">Course</th>
-                <th className="py-2 px-4 font-semibold text-gray-700">Progress</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="py-2 px-4">Amit Sharma</td>
-                <td className="py-2 px-4">Spoken English Mastery</td>
-                <td className="py-2 px-4">90%</td>
-              </tr>
-              <tr>
-                <td className="py-2 px-4">Priya Singh</td>
-                <td className="py-2 px-4">IELTS Preparation</td>
-                <td className="py-2 px-4">75%</td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="bg-white rounded-2xl shadow-lg border border-blue-100 mt-8 mb-10 p-8">
+          <div className="flex justify-between items-center mb-6">
+            <h3 className="text-xl font-bold text-blue-700">Student List & Report</h3>
+            <button
+              onClick={fetchStudentData}
+              disabled={studentsLoading}
+              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-semibold disabled:opacity-50"
+            >
+              {studentsLoading ? 'Loading...' : 'Refresh'}
+            </button>
+          </div>
+          
+          {studentsLoading ? (
+            <div className="text-center py-8">
+              <div className="text-gray-500">Loading student data...</div>
+            </div>
+          ) : students.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="text-gray-500">No students found in your courses yet.</div>
+              <div className="text-sm text-gray-400 mt-2">Students will appear here once they submit assignments or take quizzes.</div>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-blue-50">
+                    <th className="py-3 px-4 font-semibold text-gray-700">Name</th>
+                    <th className="py-3 px-4 font-semibold text-gray-700">Email</th>
+                    <th className="py-3 px-4 font-semibold text-gray-700">Course</th>
+                    <th className="py-3 px-4 font-semibold text-gray-700">Completion Status</th>
+                    <th className="py-3 px-4 font-semibold text-gray-700">Progress Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map((student, index) => (
+                    <tr key={student.student_id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                      <td className="py-3 px-4 font-medium">{student.name}</td>
+                      <td className="py-3 px-4 text-sm text-gray-600">{student.email}</td>
+                      <td className="py-3 px-4">{student.course_name}</td>
+                      <td className="py-3 px-4">
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                          student.completion_status === 'Completed' 
+                            ? 'bg-green-100 text-green-700'
+                            : student.completion_status === 'In Progress'
+                            ? 'bg-yellow-100 text-yellow-700'
+                            : 'bg-gray-100 text-gray-700'
+                        }`}>
+                          {student.completion_status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-sm">
+                        <div className="flex flex-col gap-1">
+                          <div className="text-gray-600">
+                            Assignments: {student.completed_assignments}/{student.total_assignments}
+                          </div>
+                          <div className="text-gray-600">
+                            Quizzes: {student.completed_quizzes}/{student.total_quizzes}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         {/* Earning Summary */}
-        <div className="bg-white rounded-2xl shadow-lg border border-yellow-100 mb-10 p-8">
-          <h3 className="text-xl font-bold text-yellow-700 mb-6">Earnings & Withdrawals (Last 6 Months)</h3>
-          {/* Professional Grouped Bar Chart */}
-          <div className="overflow-x-auto">
-            <div className="flex items-end gap-6 h-48 pb-6 border-b border-gray-200">
-              {/* Example grouped data for each month */}
-              {[
-                { month: 'Feb', total: 7000, monthEarn: 1200, pending: 500 },
-                { month: 'Mar', total: 9000, monthEarn: 2000, pending: 800 },
-                { month: 'Apr', total: 6000, monthEarn: 1500, pending: 400 },
-                { month: 'May', total: 8000, monthEarn: 1800, pending: 600 },
-                { month: 'Jun', total: 10000, monthEarn: 2500, pending: 1000 },
-                { month: 'Jul', total: 5000, monthEarn: 900, pending: 300 },
-              ].map((data, idx) => (
-                <div key={idx} className="flex flex-col items-center w-20">
-                  <div className="flex gap-1 items-end h-36">
-                    {/* Total Earnings Bar */}
-                    <div className="flex flex-col items-center">
-                      <span className="text-xs text-yellow-700 font-bold mb-1">₹{data.total}</span>
-                      <div
-                        className="w-4 rounded-t-lg bg-gradient-to-t from-yellow-400 to-yellow-600 shadow"
-                        style={{ height: `${data.total / 120}px` }}
-                        title={`Total: ₹${data.total}`}
-                      ></div>
-                    </div>
-                    {/* This Month Bar */}
-                    <div className="flex flex-col items-center">
-                      <span className="text-xs text-blue-700 font-bold mb-1">₹{data.monthEarn}</span>
-                      <div
-                        className="w-4 rounded-t-lg bg-gradient-to-t from-blue-400 to-blue-600 shadow"
-                        style={{ height: `${data.monthEarn / 30}px` }}
-                        title={`This Month: ₹${data.monthEarn}`}
-                      ></div>
-                    </div>
-                    {/* Pending Withdrawal Bar */}
-                    <div className="flex flex-col items-center">
-                      <span className="text-xs text-red-700 font-bold mb-1">₹{data.pending}</span>
-                      <div
-                        className="w-4 rounded-t-lg bg-gradient-to-t from-red-400 to-red-600 shadow"
-                        style={{ height: `${data.pending / 10}px` }}
-                        title={`Pending: ₹${data.pending}`}
-                      ></div>
-                    </div>
-                  </div>
-                  <div className="flex gap-1 mt-2">
-                    <span className="w-4 h-2 bg-yellow-400 rounded" title="Total Earnings"></span>
-                    <span className="w-4 h-2 bg-blue-400 rounded" title="This Month"></span>
-                    <span className="w-4 h-2 bg-red-400 rounded" title="Pending Withdrawal"></span>
-                  </div>
-                  <span className="text-xs mt-1 text-gray-600 font-semibold">{data.month}</span>
-                </div>
-              ))}
-            </div>
-            {/* Legend */}
-            <div className="flex gap-6 justify-center mt-4">
-              <div className="flex items-center gap-2"><span className="w-4 h-4 bg-yellow-400 rounded"></span><span className="text-sm text-gray-700">Total Earnings</span></div>
-              <div className="flex items-center gap-2"><span className="w-4 h-4 bg-blue-400 rounded"></span><span className="text-sm text-gray-700">This Month</span></div>
-              <div className="flex items-center gap-2"><span className="w-4 h-4 bg-red-400 rounded"></span><span className="text-sm text-gray-700">Pending Withdrawal</span></div>
-            </div>
-          </div>
-        </div>
+
+        
+     
 
         {/* Quiz/Assignment Evaluation */}
         <div className="bg-white rounded-2xl shadow-lg border border-purple-100 mb-10 p-8">
-          <h3 className="text-xl font-bold text-purple-700 mb-6">Quiz / Assignment Evaluation</h3>
-          <ul className="space-y-3">
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-purple-900">React Quiz</span>
-              <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded">Pending</span>
-              <button className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-1 rounded">Evaluate</button>
-            </li>
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-purple-900">Python Assignment</span>
-              <span className="bg-green-100 text-green-700 px-3 py-1 rounded">Evaluated</span>
-              <button className="bg-gray-300 text-gray-600 px-4 py-1 rounded cursor-not-allowed" disabled>Done</button>
-            </li>
-          </ul>
+          <div className="flex justify-between items-center mb-6">
+            <h3 className="text-xl font-bold text-purple-700">Quiz / Assignment Evaluation</h3>
+            <button
+              onClick={fetchEvaluationData}
+              disabled={evaluationsLoading}
+              className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded font-semibold disabled:opacity-50"
+            >
+              {evaluationsLoading ? 'Loading...' : 'Refresh'}
+            </button>
+          </div>
+          
+          {evaluationsLoading ? (
+            <div className="text-center py-8">
+              <div className="text-gray-500">Loading evaluation data...</div>
+            </div>
+          ) : evaluations.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="text-gray-500">No assignments or quizzes to evaluate yet.</div>
+              <div className="text-sm text-gray-400 mt-2">Create assignments and quizzes, and students' submissions will appear here for evaluation.</div>
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {evaluations.map((evaluation, index) => (
+                <li key={evaluation.id} className="flex justify-between items-center p-4 bg-gray-50 rounded-lg">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3">
+                      <span className="font-medium text-purple-900">{evaluation.title}</span>
+                      <span className={`px-2 py-1 rounded text-xs font-medium ${
+                        evaluation.type === 'assignment' 
+                          ? 'bg-blue-100 text-blue-700' 
+                          : 'bg-green-100 text-green-700'
+                      }`}>
+                        {evaluation.type}
+                      </span>
+                    </div>
+                    <div className="text-sm text-gray-600 mt-1">
+                      Course: {evaluation.course_name}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {evaluation.type === 'assignment' 
+                        ? `${evaluation.pending_count} pending submission(s)`
+                        : `${evaluation.pending_count} recent attempt(s)`
+                      }
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <span className={`px-3 py-1 rounded text-sm font-medium ${
+                      evaluation.status === 'pending' 
+                        ? 'bg-yellow-100 text-yellow-700'
+                        : evaluation.status === 'completed'
+                        ? 'bg-green-100 text-green-700'
+                        : 'bg-gray-100 text-gray-700'
+                    }`}>
+                      {evaluation.status === 'pending' ? 'Pending' : 'Completed'}
+                    </span>
+                    
+                    {evaluation.status === 'pending' ? (
+                      <button 
+                        className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-1 rounded font-semibold"
+                        onClick={() => {
+                          // TODO: Navigate to evaluation page
+                          console.log(`Evaluate ${evaluation.type}: ${evaluation.id}`);
+                        }}
+                      >
+                        Evaluate
+                      </button>
+                    ) : (
+                      <button 
+                        className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded font-semibold"
+                        onClick={() => {
+                          // TODO: Navigate to view results page
+                          console.log(`View ${evaluation.type}: ${evaluation.id}`);
+                        }}
+                      >
+                        View Results
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {/* Withdrawal Request */}
-        <div className="bg-white rounded-2xl shadow-lg border border-red-100 mb-10 p-8">
-          <h3 className="text-xl font-bold text-red-700 mb-6">Withdrawal Request</h3>
-          <form className="space-y-4 max-w-md">
-            <input
-              type="number"
-              name="amount"
-              placeholder="Amount (₹)"
-              className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-red-300"
-            />
-            <input
-              type="text"
-              name="account"
-              placeholder="Account Details"
-              className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-red-300"
-            />
-            <button
-              type="submit"
-              className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 rounded transition"
-            >
-              Submit Withdrawal Request
-            </button>
-          </form>
-        </div>
+       
       </div>
     </div>
   );

@@ -1,170 +1,361 @@
-import { useState } from 'react';
-import { FaCalendarAlt } from 'react-icons/fa';
-
-const schedules = [
-  {
-    id: 1,
-    title: 'Spoken English - Live Session',
-    date: '2025-07-28',
-    time: '16:00',
-    platform: 'English Class Pvt Ltd',
-    instructor: 'Ms. Johnson',
-    link: '/live-class',
-    isNative: true,
-  },
-  {
-    id: 2,
-    title: 'English Grammar Workshop',
-    date: '2025-07-29',
-    time: '18:30',
-    platform: 'English Class Pvt Ltd',
-    instructor: 'Mr. Smith',
-    link: '/live-class',
-    isNative: true,
-  },
-  {
-    id: 3,
-    title: 'IELTS Preparation Q&A',
-    date: '2025-07-30',
-    time: '15:00',
-    platform: 'English Class Pvt Ltd',
-    instructor: 'Ms. Patel',
-    link: '/live-class',
-    isNative: true,
-  },
-  {
-    id: 4,
-    title: 'Business English Communication',
-    date: '2025-07-31',
-    time: '17:00',
-    platform: 'English Class Pvt Ltd',
-    instructor: 'Mr. Brown',
-    link: '/live-class',
-    isNative: true,
-  },
-  {
-    id: 5,
-    title: 'English for Kids - Fun Class',
-    date: '2025-08-01',
-    time: '19:00',
-    platform: 'English Class Pvt Ltd',
-    instructor: 'Ms. Green',
-    link: '/live-class',
-    isNative: true,
-  },
-];
-
-
-const STUDENT_USERNAME = "soyeb";
-const STUDENT_PASSWORD = "12345";
+import { useState, useEffect } from 'react';
+import { FaCalendarAlt, FaSpinner, FaVideo, FaClock, FaUsers, FaLink } from 'react-icons/fa';
 
 const Schedule = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [loginData, setLoginData] = useState({ username: '', password: '' });
-  const [loginError, setLoginError] = useState('');
+  const [schedules, setSchedules] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [instructorName, setInstructorName] = useState('');
 
-  const handleLoginChange = (e) => {
-    const { name, value } = e.target;
-    setLoginData({ ...loginData, [name]: value });
+  // Check if instructor is logged in and token is valid
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const checkAuthentication = () => {
+      const token = localStorage.getItem('instructorToken');
+      
+      if (!token) {
+        setIsLoggedIn(false);
+        setError('Please login as an instructor to view schedules');
+        setLoading(false);
+        return;
+      }
+
+      try {
+        // Check if token is expired
+        const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+        const currentTime = Math.floor(Date.now() / 1000);
+        
+        if (tokenPayload.exp < currentTime) {
+          console.log('Token expired, clearing localStorage');
+          localStorage.removeItem('instructorToken');
+          localStorage.removeItem('instructorUser');
+          setIsLoggedIn(false);
+          setError('Session expired. Please login again.');
+          setLoading(false);
+          return;
+        }
+
+        // Token is valid
+        setIsLoggedIn(true);
+        
+        // Get instructor name from localStorage
+        const instructorUser = localStorage.getItem('instructorUser');
+        if (instructorUser) {
+          const userData = JSON.parse(instructorUser);
+          setInstructorName(userData.name || 'Instructor');
+        }
+
+        // Fetch schedules
+        fetchInstructorSchedules();
+        
+      } catch (error) {
+        console.error('Error checking token:', error);
+        localStorage.removeItem('instructorToken');
+        localStorage.removeItem('instructorUser');
+        setIsLoggedIn(false);
+        setError('Invalid token. Please login again.');
+        setLoading(false);
+      }
+    };
+
+    checkAuthentication();
+  }, []);
+
+  const fetchInstructorSchedules = async () => {
+    try {
+      const token = localStorage.getItem('instructorToken');
+      
+      // Debug: Check if token exists and is valid
+      if (!token) {
+        setError('No authentication token found. Please login again.');
+        setLoading(false);
+        return;
+      }
+
+      // Debug: Check token expiration
+      try {
+        const tokenPayload = JSON.parse(atob(token.split('.')[1]));
+        const currentTime = Math.floor(Date.now() / 1000);
+        
+        console.log('Token payload:', tokenPayload);
+        console.log('Token expires at:', new Date(tokenPayload.exp * 1000));
+        console.log('Current time:', new Date());
+        console.log('Token expired:', tokenPayload.exp < currentTime);
+        
+        if (tokenPayload.exp < currentTime) {
+          setError('Session expired. Please login again.');
+          localStorage.removeItem('instructorToken');
+          localStorage.removeItem('instructorUser');
+          setLoading(false);
+          return;
+        }
+      } catch (tokenError) {
+        console.error('Error parsing token:', tokenError);
+        setError('Invalid token format. Please login again.');
+        localStorage.removeItem('instructorToken');
+        localStorage.removeItem('instructorUser');
+        setLoading(false);
+        return;
+      }
+
+      console.log('Making request to /instructor/schedules with token:', token.substring(0, 50) + '...');
+      
+      const response = await fetch('http://127.0.0.1:8000/instructor/schedules', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      console.log('Response status:', response.status);
+      console.log('Response headers:', response.headers);
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Schedules data:', data);
+        setSchedules(data);
+        setError(''); // Clear any previous errors
+      } else {
+        const errorData = await response.text();
+        console.error('Error response:', errorData);
+        
+        if (response.status === 401) {
+          setError('Session expired or invalid. Please login again.');
+          localStorage.removeItem('instructorToken');
+          localStorage.removeItem('instructorUser');
+          // Redirect to login after a short delay
+          setTimeout(() => {
+            window.location.href = '/instructor-dashboard';
+          }, 2000);
+        } else if (response.status === 403) {
+          setError('Access denied. Instructor access required.');
+        } else {
+          setError(`Failed to fetch schedules (${response.status}): ${errorData}`);
+        }
+      }
+    } catch (error) {
+      console.error('Network error fetching schedules:', error);
+      setError('Failed to connect to server. Please check your connection.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (
-      loginData.username === STUDENT_USERNAME &&
-      loginData.password === STUDENT_PASSWORD
-    ) {
-      setIsLoggedIn(true);
-      setLoginError('');
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
+  const formatTime = (timeString) => {
+    const [hours, minutes] = timeString.split(':');
+    const time = new Date();
+    time.setHours(hours, minutes);
+    return time.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  };
+
+  const getStatusColor = (date, time, status = 'scheduled') => {
+    const scheduleDateTime = new Date(`${date}T${time}`);
+    const now = new Date();
+    
+    if (status === 'completed') {
+      return 'bg-gray-100 text-gray-700';
+    } else if (scheduleDateTime < now) {
+      return 'bg-red-100 text-red-700';
+    } else if (scheduleDateTime <= new Date(now.getTime() + 60 * 60 * 1000)) { // Within 1 hour
+      return 'bg-yellow-100 text-yellow-700';
     } else {
-      setLoginError('Invalid student credentials.');
+      return 'bg-green-100 text-green-700';
+    }
+  };
+
+  const getStatusText = (date, time, status = 'scheduled') => {
+    const scheduleDateTime = new Date(`${date}T${time}`);
+    const now = new Date();
+    
+    if (status === 'completed') {
+      return 'Completed';
+    } else if (scheduleDateTime < now) {
+      return 'Missed';
+    } else if (scheduleDateTime <= new Date(now.getTime() + 60 * 60 * 1000)) { // Within 1 hour
+      return 'Starting Soon';
+    } else {
+      return 'Scheduled';
     }
   };
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 border border-green-100">
-          <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-8 drop-shadow-lg flex items-center justify-center gap-2">🧑‍🎓 Student Login</h2>
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div>
-              <label className="block text-base font-semibold text-green-900 mb-2">Username</label>
-              <input
-                type="text"
-                name="username"
-                required
-                value={loginData.username}
-                onChange={handleLoginChange}
-                className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
-                placeholder="Enter student username"
-              />
-            </div>
-            <div>
-              <label className="block text-base font-semibold text-green-900 mb-2">Password</label>
-              <input
-                type="password"
-                name="password"
-                required
-                value={loginData.password}
-                onChange={handleLoginChange}
-                className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
-                placeholder="Enter password"
-              />
-            </div>
-            {loginError && <div className="text-red-500 text-sm text-center">{loginError}</div>}
-            <button
-              type="submit"
-              className="w-full bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow transition-colors duration-200 text-lg flex items-center gap-2 justify-center"
-            >
-              🔑 Login
-            </button>
-            <div className="text-xs text-gray-400 text-center mt-2">Demo: soyeb / 12345</div>
-          </form>
+      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-xl text-red-600 mb-4">Please login as an instructor to view schedules</div>
+          <a href="/instructor-dashboard" className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+            Go to Login
+          </a>
         </div>
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
       <div className="w-full max-w-6xl">
-        <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-10 drop-shadow-lg flex items-center justify-center gap-2">
-          <FaCalendarAlt className="text-green-600" /> Class Schedule
-        </h2>
-        <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {schedules.map((s) => (
-            <div key={s.id} className="bg-white border border-green-100 rounded-2xl shadow-lg flex flex-col p-6 hover:shadow-2xl transition-shadow duration-300">
-              <div className="flex-1 flex flex-col gap-2">
-                <div className="text-lg font-bold text-green-900 mb-1 truncate">{s.title}</div>
-                <div className="text-sm text-gray-600 mb-1">👨‍🏫 {s.instructor}</div>
-                <div className="text-xs text-gray-500 mb-1 flex items-center gap-1">
-                  <FaCalendarAlt className="inline mr-1 text-green-400" />
-                  {s.date} @ {s.time}
-                </div>
-                <div className="text-xs text-blue-700 mb-1">Platform: <span className="font-semibold">{s.platform}</span></div>
-              </div>
-              <div className="mt-4">
-                {s.isNative ? (
-                  <a
-                    href={s.link}
-                    className="w-full block bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition-colors duration-200 text-center"
-                  >
-                    Join Class
-                  </a>
-                ) : (
-                  <a
-                    href={s.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full block bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition-colors duration-200 text-center"
-                  >
-                    Join Class
-                  </a>
-                )}
-              </div>
-            </div>
-          ))}
+        <div className="flex justify-between items-center mb-10">
+          <h2 className="text-3xl sm:text-4xl font-bold text-green-800 drop-shadow-lg flex items-center gap-3">
+            <FaCalendarAlt className="text-green-600" /> 
+            {instructorName ? `${instructorName}'s Classes` : 'My Class Schedule'}
+          </h2>
+          <div className="flex gap-3">
+            <button
+              onClick={fetchInstructorSchedules}
+              disabled={loading}
+              className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-semibold disabled:opacity-50"
+            >
+              {loading ? 'Loading...' : 'Refresh'}
+            </button>
+            <a
+              href="/schedule"
+              className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded font-semibold"
+            >
+              Create New Class
+            </a>
+          </div>
         </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
+            <div className="flex justify-between items-center">
+              <div>{error}</div>
+              {error.includes('login') && (
+                <a
+                  href="/instructor-dashboard"
+                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded font-semibold ml-4"
+                >
+                  Login
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Loading State */}
+        {loading ? (
+          <div className="text-center py-12">
+            <FaSpinner className="animate-spin text-4xl text-green-600 mx-auto mb-4" />
+            <div className="text-gray-600">Loading your scheduled classes...</div>
+          </div>
+        ) : schedules.length === 0 ? (
+          /* Empty State */
+          <div className="text-center py-12">
+            <FaCalendarAlt className="text-6xl text-gray-300 mx-auto mb-4" />
+            <div className="text-xl text-gray-600 mb-4">No classes scheduled yet</div>
+            <div className="text-gray-500 mb-6">Create your first class schedule to get started</div>
+            <a
+              href="/schedule"
+              className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold inline-flex items-center gap-2"
+            >
+              <FaCalendarAlt />
+              Schedule Your First Class
+            </a>
+          </div>
+        ) : (
+          /* Schedules Grid */
+          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {schedules.map((schedule) => (
+              <div key={schedule.id} className="bg-white border border-green-100 rounded-2xl shadow-lg flex flex-col p-6 hover:shadow-2xl transition-shadow duration-300">
+                
+                {/* Header */}
+                <div className="flex justify-between items-start mb-4">
+                  <div className="flex-1">
+                    <h3 className="text-lg font-bold text-green-900 mb-2 line-clamp-2">{schedule.title}</h3>
+                    <div className="text-sm text-blue-600 font-medium mb-1">
+                      � {schedule.course_name}
+                    </div>
+                  </div>
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(schedule.date, schedule.time, schedule.status)}`}>
+                    {getStatusText(schedule.date, schedule.time, schedule.status)}
+                  </span>
+                </div>
+
+                {/* Schedule Details */}
+                <div className="space-y-3 mb-4">
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <FaCalendarAlt className="text-green-500 flex-shrink-0" />
+                    <span>{formatDate(schedule.date)} at {formatTime(schedule.time)}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <FaClock className="text-blue-500 flex-shrink-0" />
+                    <span>{schedule.duration} minutes</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <FaVideo className="text-purple-500 flex-shrink-0" />
+                    <span className="capitalize">{schedule.platform}</span>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <FaUsers className="text-orange-500 flex-shrink-0" />
+                    <span>Max {schedule.max_students} students</span>
+                  </div>
+                </div>
+
+                {/* Description */}
+                {schedule.description && (
+                  <div className="text-sm text-gray-600 mb-4 line-clamp-3 bg-gray-50 p-3 rounded-lg">
+                    {schedule.description}
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="mt-auto space-y-2">
+                  {schedule.meeting_link && (
+                    <a
+                      href={schedule.meeting_link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full block bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition-colors duration-200 text-center"
+                    >
+                      <FaLink className="inline mr-2" />
+                      Join Meeting
+                    </a>
+                  )}
+                  
+                  <div className="flex gap-2">
+                    <button 
+                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-3 rounded text-sm font-medium"
+                      onClick={() => {
+                        // TODO: Navigate to edit schedule page
+                        console.log(`Edit schedule: ${schedule.id}`);
+                      }}
+                    >
+                      Edit
+                    </button>
+                    <button 
+                      className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-3 rounded text-sm font-medium"
+                      onClick={() => {
+                        // TODO: Delete schedule with confirmation
+                        if (window.confirm('Are you sure you want to delete this class schedule?')) {
+                          console.log(`Delete schedule: ${schedule.id}`);
+                        }
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

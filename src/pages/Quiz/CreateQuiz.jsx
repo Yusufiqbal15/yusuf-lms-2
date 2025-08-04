@@ -1,12 +1,21 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-
-const ADMIN_USERNAME = "soyeb";
-const ADMIN_PASSWORD = "12345";
+// API Base URL - Update this to match your backend
+const API_BASE_URL = 'http://127.0.0.1:8000';
 
 const CreateQuiz = () => {
 
-    const [quiz, setQuiz] = useState({ title: '', questions: [] });
+    const [quiz, setQuiz] = useState({ 
+        title: '', 
+        courseId: '', 
+        description: '',
+        duration: 30,
+        maxAttempts: 1,
+        questions: [] 
+    });
+    const [courses, setCourses] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [isInstructorLoggedIn, setIsInstructorLoggedIn] = useState(false);
     const [question, setQuestion] = useState({
         text: '',
         type: 'mcq',
@@ -14,11 +23,57 @@ const CreateQuiz = () => {
         answer: '',
     });
     const [questionError, setQuestionError] = useState('');
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [loginData, setLoginData] = useState({ username: '', password: '' });
-    const [loginError, setLoginError] = useState('');
     const [saving, setSaving] = useState(false);
     const [success, setSuccess] = useState(false);
+
+    // Check if instructor is logged in when component mounts
+    useEffect(() => {
+        const token = localStorage.getItem('instructorToken');
+        if (!token) {
+            setIsInstructorLoggedIn(false);
+            setLoading(false);
+            return;
+        }
+        setIsInstructorLoggedIn(true);
+        console.log('CreateQuiz component mounted, fetching courses...');
+        fetchInstructorCourses();
+    }, []);
+
+    const fetchInstructorCourses = async () => {
+        try {
+            setLoading(true);
+            
+            // Get instructor token
+            const token = localStorage.getItem('instructorToken');
+            if (!token) {
+                console.error('No instructor token found');
+                setLoading(false);
+                return;
+            }
+            
+            // Use the instructor-specific endpoint that only returns courses created by this instructor
+            const response = await fetch(`${API_BASE_URL}/instructor/courses`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            console.log('Fetched instructor courses:', data);
+            
+            setCourses(data); // These are only courses created by the current instructor
+        } catch (error) {
+            console.error('Error fetching instructor courses:', error);
+            setCourses([]); // Set empty array on error
+        } finally {
+            setLoading(false);
+        }
+    };
 
 
     const handleQuestionChange = (e) => {
@@ -75,88 +130,112 @@ const CreateQuiz = () => {
         setQuiz((qz) => ({ ...qz, questions: qz.questions.filter((_, i) => i !== idx) }));
     };
 
-
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        
+        // Get instructor token
+        const token = localStorage.getItem('instructorToken');
+        if (!token) {
+            alert('Please login as instructor first');
+            return;
+        }
+
         if (!quiz.title.trim()) {
             alert('Quiz title is required!');
+            return;
+        }
+        if (!quiz.courseId) {
+            alert('Please select a course!');
             return;
         }
         if (quiz.questions.length === 0) {
             alert('Please add at least one question!');
             return;
         }
+
         setSaving(true);
-        setTimeout(() => {
-            setSaving(false);
+        
+        try {
+            const token = localStorage.getItem('instructorToken');
+            
+            // First create the quiz
+            const quizData = {
+                course_id: quiz.courseId,
+                title: quiz.title,
+                description: quiz.description || null,
+                quiz_type: "mcq", // Default type, you can make this dynamic
+                duration_minutes: quiz.duration,
+                max_attempts: quiz.maxAttempts
+            };
+
+            console.log('Creating quiz:', quizData);
+
+            const quizResponse = await fetch(`${API_BASE_URL}/quizzes`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(quizData)
+            });
+
+            if (!quizResponse.ok) {
+                const errorData = await quizResponse.json();
+                throw new Error(`Failed to create quiz: ${errorData.detail || 'Unknown error'}`);
+            }
+
+            const quizResult = await quizResponse.json();
+            const quizId = quizResult.quiz_id;
+            console.log('Quiz created successfully:', quizResult);
+
+            // Then add each question to the quiz
+            for (const question of quiz.questions) {
+                const questionData = {
+                    quiz_id: quizId,
+                    text: question.text,
+                    options: question.type === 'mcq' ? question.options : null,
+                    correct_answer: question.answer,
+                    question_type: question.type === 'mcq' ? 'mcq' : 
+                                   question.type === 'boolean' ? 'true_false' : 'fill_blanks'
+                };
+
+                console.log('Adding question:', questionData);
+
+                const questionResponse = await fetch(`${API_BASE_URL}/questions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(questionData)
+                });
+
+                if (!questionResponse.ok) {
+                    const errorData = await questionResponse.json();
+                    console.error('Failed to add question:', errorData);
+                    // Continue with other questions
+                }
+            }
+
             setSuccess(true);
-            setQuiz({ title: '', questions: [] });
+            setQuiz({ 
+                title: '', 
+                courseId: '', 
+                description: '',
+                duration: 30,
+                maxAttempts: 1,
+                questions: [] 
+            });
             window.scrollTo({ top: 0, behavior: 'smooth' });
             setTimeout(() => setSuccess(false), 2500);
-        }, 1200);
-    };
 
-    const handleLoginChange = (e) => {
-        const { name, value } = e.target;
-        setLoginData({ ...loginData, [name]: value });
-    };
-
-    const handleLogin = (e) => {
-        e.preventDefault();
-        if (
-            loginData.username === ADMIN_USERNAME &&
-            loginData.password === ADMIN_PASSWORD
-        ) {
-            setIsLoggedIn(true);
-            setLoginError('');
-        } else {
-            setLoginError('Invalid admin credentials.');
+        } catch (error) {
+            console.error('Error creating quiz:', error);
+            alert(`Error creating quiz: ${error.message}`);
+        } finally {
+            setSaving(false);
         }
     };
-
-    if (!isLoggedIn) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12">
-                <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 border border-green-100">
-                    <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-8 drop-shadow-lg flex items-center justify-center gap-2">🔒 Admin Login</h2>
-                    <form onSubmit={handleLogin} className="space-y-6">
-                        <div>
-                            <label className="block text-base font-semibold text-green-900 mb-2">Username</label>
-                            <input
-                                type="text"
-                                name="username"
-                                required
-                                value={loginData.username}
-                                onChange={handleLoginChange}
-                                className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
-                                placeholder="Enter admin username"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-base font-semibold text-green-900 mb-2">Password</label>
-                            <input
-                                type="password"
-                                name="password"
-                                required
-                                value={loginData.password}
-                                onChange={handleLoginChange}
-                                className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
-                                placeholder="Enter password"
-                            />
-                        </div>
-                        {loginError && <div className="text-red-500 text-sm text-center">{loginError}</div>}
-                        <button
-                            type="submit"
-                            className="w-full bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white font-semibold py-3 px-6 rounded-lg shadow transition-colors duration-200 text-lg flex items-center gap-2 justify-center"
-                        >
-                            🔑 Login
-                        </button>
-                        <div className="text-xs text-gray-400 text-center mt-2">Demo: soyeb / 12345</div>
-                    </form>
-                </div>
-            </div>
-        );
-    }
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
@@ -169,7 +248,52 @@ const CreateQuiz = () => {
                         <span role="img" aria-label="Success">🎉</span> Quiz saved successfully!
                     </div>
                 )}
+                
+                {!isInstructorLoggedIn ? (
+                    <div className="text-center">
+                        <div className="mb-6 bg-yellow-100 border border-yellow-300 text-yellow-800 rounded-lg px-4 py-3 text-center font-semibold shadow">
+                            Please login as an instructor to create quizzes.
+                        </div>
+                        <button 
+                            onClick={() => window.location.href = '/instructor'} 
+                            className="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+                        >
+                            Go to Instructor Login
+                        </button>
+                    </div>
+                ) : (
+                    <>
                 <form onSubmit={handleSubmit} className="space-y-8">
+                    <div className="bg-green-50 rounded-xl p-5 shadow border border-green-100">
+                        <label className="block text-base font-semibold text-green-900 mb-2">Select Course <span className="text-red-500">*</span></label>
+                        {loading ? (
+                            <div className="text-green-700">Loading courses...</div>
+                        ) : courses.length === 0 ? (
+                            <div className="text-red-700">
+                                No courses found. You need to create a course first before creating quizzes.
+                                <br />
+                                <a href="/create-course" className="text-blue-600 hover:underline mt-2 inline-block">
+                                    → Create a new course
+                                </a>
+                            </div>
+                        ) : (
+                            <select
+                                name="courseId"
+                                value={quiz.courseId}
+                                onChange={(e) => setQuiz({ ...quiz, courseId: e.target.value })}
+                                required
+                                className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
+                                disabled={saving}
+                            >
+                                <option value="">Select a course...</option>
+                                {courses.map((course) => (
+                                    <option key={course.id || course._id} value={course.id || course._id}>
+                                        {course.title}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
+                    </div>
                     <div className="bg-green-50 rounded-xl p-5 shadow border border-green-100">
                         <label className="block text-base font-semibold text-green-900 mb-2">Quiz Title <span className="text-red-500">*</span></label>
                         <input
@@ -181,6 +305,43 @@ const CreateQuiz = () => {
                             className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
                             disabled={saving}
                         />
+                    </div>
+                    <div className="bg-green-50 rounded-xl p-5 shadow border border-green-100">
+                        <label className="block text-base font-semibold text-green-900 mb-2">Description <span className="text-gray-500">(Optional)</span></label>
+                        <textarea
+                            placeholder="Quiz Description"
+                            value={quiz.description}
+                            onChange={(e) => setQuiz({ ...quiz, description: e.target.value })}
+                            rows="3"
+                            className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
+                            disabled={saving}
+                        />
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="bg-green-50 rounded-xl p-5 shadow border border-green-100">
+                            <label className="block text-base font-semibold text-green-900 mb-2">Duration (Minutes) <span className="text-red-500">*</span></label>
+                            <input
+                                type="number"
+                                min="1"
+                                max="300"
+                                value={quiz.duration}
+                                onChange={(e) => setQuiz({ ...quiz, duration: parseInt(e.target.value) || 30 })}
+                                className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
+                                disabled={saving}
+                            />
+                        </div>
+                        <div className="bg-green-50 rounded-xl p-5 shadow border border-green-100">
+                            <label className="block text-base font-semibold text-green-900 mb-2">Max Attempts <span className="text-red-500">*</span></label>
+                            <input
+                                type="number"
+                                min="1"
+                                max="10"
+                                value={quiz.maxAttempts}
+                                onChange={(e) => setQuiz({ ...quiz, maxAttempts: parseInt(e.target.value) || 1 })}
+                                className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition"
+                                disabled={saving}
+                            />
+                        </div>
                     </div>
                     <div className="w-full flex items-center justify-center">
                         <div className="h-6 w-1 bg-gradient-to-b from-green-300 to-blue-200 rounded-full opacity-60"></div>
@@ -333,6 +494,8 @@ const CreateQuiz = () => {
                     </button>
 
                 </form>
+                </>
+                )}
             </div>
         </div>
     );

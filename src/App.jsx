@@ -24,6 +24,8 @@ import Schedule from "./pages/Schedule";
 import StudentDashboard from "./pages/StudentDashboard";
 import Footer from "./components/Footer";
 import Lesson from "./pages/Lesson";
+import AddInstructor from "./components/AddInstructor";
+import CreateSchedule from "./pages/CreateSchedule";
 
 const App = () => {
   return (
@@ -56,8 +58,10 @@ const App = () => {
         <Route path="/admin" element={<AdminPanel/>} />
         <Route path="/live-class" element={<LiveClassRoom/>} />
         <Route path="/lesson/:id" element={<Lesson/>} />
-       
-       
+        <Route path="/add-instructor" element={<AddInstructor/>} />
+        <Route path="/create-class" element={<CreateSchedule/>} />
+
+
       </Routes>
       <Footer/>
       </BrowserRouter>

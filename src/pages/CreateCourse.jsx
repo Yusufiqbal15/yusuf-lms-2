@@ -85,6 +85,7 @@ const CreateCourse = () => {
                             });
                             if (response.ok) {
                                 const data = await response.json();
+                                console.log('Raw instructors API response:', data);
                                 setInstructors(data.users || []);
                                 console.log('Instructors loaded for admin:', data.users);
                             } else {
@@ -105,6 +106,20 @@ const CreateCourse = () => {
 
     const handleChange = (e) => {
         const { name, value, files } = e.target;
+        
+        // Special handling for price field to ensure valid decimal input
+        if (name === 'price') {
+            // Allow empty string, or valid number format
+            if (value === '' || /^\d*\.?\d*$/.test(value)) {
+                setFormData({
+                    ...formData,
+                    [name]: value,
+                });
+            }
+            // If invalid format, don't update the field
+            return;
+        }
+        
         setFormData({
             ...formData,
             [name]: files ? files[0] : value,
@@ -143,10 +158,29 @@ const CreateCourse = () => {
                 instructorName = currentUser.name || currentUser.email.split('@')[0];
             } else if (formData.instructor) {
                 // For admins with selected instructor
-                const selectedInstructor = instructors.find(inst => inst._id === instructor);
-                instructorName = selectedInstructor ? selectedInstructor.name : 'Unknown Instructor';
+                const selectedInstructor = instructors.find(inst => inst._id === formData.instructor);
+                if (selectedInstructor) {
+                    // Try different possible name fields
+                    instructorName = selectedInstructor.name || 
+                                   selectedInstructor.full_name || 
+                                   selectedInstructor.username || 
+                                   selectedInstructor.email?.split('@')[0] || 
+                                   'Unknown Instructor';
+                } else {
+                    instructorName = 'Unknown Instructor';
+                }
+                console.log('Selected instructor:', selectedInstructor);
+                console.log('Instructor name will be:', instructorName);
             } else {
                 setError('Please select an instructor for this course');
+                setLoading(false);
+                return;
+            }
+
+            // Validate and parse price
+            const priceValue = parseFloat(formData.price);
+            if (isNaN(priceValue) || priceValue < 0) {
+                setError('Please enter a valid price (0 or greater)');
                 setLoading(false);
                 return;
             }
@@ -155,7 +189,7 @@ const CreateCourse = () => {
                 title: formData.title,
                 description: formData.description,
                 category: formData.category,
-                price: parseFloat(formData.price),
+                price: priceValue,
                 instructor: instructor,
                 instructor_name: instructorName,
                 published: false,
@@ -164,6 +198,19 @@ const CreateCourse = () => {
             };
 
             console.log('Sending course data:', courseData);
+            console.log('Instructor ID:', instructor);
+            console.log('Instructor Name:', instructorName);
+            console.log('Available instructors:', instructors);
+
+            // Ensure we at least have a fallback name if needed
+            if (!instructorName) {
+                if (currentUser.role === 'instructor') {
+                    instructorName = currentUser.name || currentUser.email?.split('@')[0] || 'Current Instructor';
+                } else {
+                    instructorName = 'Instructor';
+                }
+                console.log('Using fallback instructor name:', instructorName);
+            }
 
             // Submit to backend API
             const response = await fetch('http://127.0.0.1:8000/courses/', {
@@ -330,13 +377,14 @@ const CreateCourse = () => {
                             name="price"
                             required
                             min="0"
-                            step="0.01"
+                            step="any"
                             value={formData.price}
                             onChange={handleChange}
                             disabled={loading}
                             className="block w-full text-base text-green-900 border border-green-200 rounded-lg px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-green-400 transition disabled:opacity-50"
-                            placeholder="e.g. 999"
+                            placeholder="e.g. 999.99"
                         />
+                        <p className="text-sm text-gray-600 mt-2">Enter price in rupees. Decimal values like 299.99 are fully supported and stored as-is.</p>
                     </div>
                     <div className="bg-green-50 rounded-xl p-5 shadow border border-green-100">
                         <label className="block text-base font-semibold text-green-900 mb-2">Thumbnail</label>

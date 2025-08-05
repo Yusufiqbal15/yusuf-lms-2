@@ -26,6 +26,7 @@ import Footer from "./components/Footer";
 import Lesson from "./pages/Lesson";
 import AddInstructor from "./components/AddInstructor";
 import CreateSchedule from "./pages/CreateSchedule";
+import Login from "./pages/Login";
 
 const App = () => {
   return (
@@ -36,6 +37,7 @@ const App = () => {
       <Navbar/>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/Submit-Assign" element={<SubmitAssignment/>}/>
         <Route path="/take" element={<TakeQuiz/>} />
         <Route path="/list" element={<QuizList/>} />
@@ -44,6 +46,7 @@ const App = () => {
         <Route path="/live" element={<MyLiveClasses/>} />
         <Route path="/recording" element={<LiveClasses/>} />
         <Route path="/mycourse" element={<MyCourses/>} />
+        <Route path="/my-courses" element={<MyCourses/>} />
         <Route path="/createcourse" element={<CreateCourse/>} />
         <Route path="/grades" element={<ReviewAssignment/>} />
         <Route path="/assignment-list" element={<AssignmentList/>} />

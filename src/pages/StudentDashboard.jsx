@@ -25,6 +25,32 @@ const StudentDashboard = () => {
     certificates_earned: 0
   });
   const [dashboardLoading, setDashboardLoading] = useState(false);
+  const [myCourses, setMyCourses] = useState([]);
+  const [coursesLoading, setCoursesLoading] = useState(false);
+  const [userInfo, setUserInfo] = useState({ name: '', email: '' });
+  const [liveSessionsLoading, setLiveSessionsLoading] = useState(false);
+  const [liveSessions, setLiveSessions] = useState([]);
+
+  // Function to decode JWT token and extract user info
+  const getUserInfoFromToken = (token) => {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      console.log('JWT Payload:', payload); // Debug log
+      
+      const userInfo = {
+        name: payload.name || payload.username || payload.full_name || 'Student',
+        email: payload.email || '',
+        user_id: payload.user_id || payload.sub || '',
+        role: payload.role || 'student'
+      };
+      
+      console.log('Extracted user info:', userInfo); // Debug log
+      return userInfo;
+    } catch (error) {
+      console.error('Error decoding token:', error);
+      return { name: 'Student', email: '', user_id: '', role: 'student' };
+    }
+  };
 
   // Create dynamic stats array using real data
   const stats = [
@@ -82,13 +108,197 @@ const StudentDashboard = () => {
     }
   };
 
+  // Function to fetch upcoming live sessions
+  const fetchLiveSessions = async (token) => {
+    setLiveSessionsLoading(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/dashboard/upcoming-live-sessions`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setLiveSessions(data.live_sessions || []);
+        console.log('Fetched live sessions:', data.live_sessions);
+      } else {
+        console.error('Failed to fetch live sessions:', response.statusText);
+        const errorText = await response.text();
+        console.error('Response body:', errorText);
+        // Set fallback static data if API fails
+        setLiveSessions([
+          {
+            id: "1",
+            title: "IELTS Speaking Practice",
+            course_title: "IELTS Preparation",
+            instructor_name: "Ms. Patel",
+            scheduled_date: "2025-08-02T19:00:00Z",
+            duration_minutes: 60,
+            meeting_link: "https://meet.example.com/ielts-speaking",
+            status: "upcoming"
+          },
+          {
+            id: "2",
+            title: "Business Email Writing",
+            course_title: "Business English Communication",
+            instructor_name: "Mr. Brown",
+            scheduled_date: "2025-08-03T18:00:00Z",
+            duration_minutes: 90,
+            meeting_link: "https://meet.example.com/business-email",
+            status: "upcoming"
+          }
+        ]);
+      }
+    } catch (error) {
+      console.error('Error fetching live sessions:', error);
+      // Set fallback static data if API fails
+      setLiveSessions([
+        {
+          id: "1",
+          title: "IELTS Speaking Practice",
+          course_title: "IELTS Preparation",
+          instructor_name: "Ms. Patel",
+          scheduled_date: "2025-08-02T19:00:00Z",
+          duration_minutes: 60,
+          meeting_link: "https://meet.example.com/ielts-speaking",
+          status: "upcoming"
+        },
+        {
+          id: "2",
+          title: "Business Email Writing",
+          course_title: "Business English Communication",
+          instructor_name: "Mr. Brown",
+          scheduled_date: "2025-08-03T18:00:00Z",
+          duration_minutes: 90,
+          meeting_link: "https://meet.example.com/business-email",
+          status: "upcoming"
+        }
+      ]);
+    } finally {
+      setLiveSessionsLoading(false);
+    }
+  };
+
+  // Function to format date for display
+  const formatSessionDate = (dateString) => {
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+    } catch (error) {
+      return dateString;
+    }
+  };
+
+  // Function to join a live session
+  const handleJoinSession = (session) => {
+    if (session.meeting_link) {
+      window.open(session.meeting_link, '_blank');
+    } else {
+      alert(`Joining ${session.title}...`);
+    }
+  };
+  const fetchMyCourses = async (token) => {
+    setCoursesLoading(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/dashboard/my-courses`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setMyCourses(data.courses || []);
+        console.log('Fetched enrolled courses:', data.courses);
+      } else {
+        console.error('Failed to fetch enrolled courses:', response.statusText);
+        const errorText = await response.text();
+        console.error('Response body:', errorText);
+        // Set fallback static data if API fails
+        setMyCourses([
+          {
+            id: "1",
+            title: "Spoken English Mastery",
+            instructor_name: "Ms. Johnson",
+            status: "Ongoing",
+            progress: 65
+          },
+          {
+            id: "2", 
+            title: "IELTS Preparation",
+            instructor_name: "Ms. Patel",
+            status: "Just Started",
+            progress: 20
+          },
+          {
+            id: "3",
+            title: "Business English Communication", 
+            instructor_name: "Mr. Brown",
+            status: "Completed",
+            progress: 100
+          }
+        ]);
+      }
+    } catch (error) {
+      console.error('Error fetching enrolled courses:', error);
+      // Set fallback static data if API fails
+      setMyCourses([
+        {
+          id: "1",
+          title: "Spoken English Mastery",
+          instructor_name: "Ms. Johnson", 
+          status: "Ongoing",
+          progress: 65
+        },
+        {
+          id: "2",
+          title: "IELTS Preparation",
+          instructor_name: "Ms. Patel",
+          status: "Just Started", 
+          progress: 20
+        },
+        {
+          id: "3",
+          title: "Business English Communication",
+          instructor_name: "Mr. Brown",
+          status: "Completed",
+          progress: 100
+        }
+      ]);
+    } finally {
+      setCoursesLoading(false);
+    }
+  };
+
   // Check for existing auth token on component mount
   useEffect(() => {
-    const storedToken = localStorage.getItem('authToken');
+    // Check both possible token keys for compatibility
+    const storedToken = localStorage.getItem('token') || localStorage.getItem('authToken');
     if (storedToken) {
       setAuthToken(storedToken);
       setIsLoggedIn(true);
+      
+      // Extract user info from token
+      const userInfo = getUserInfoFromToken(storedToken);
+      console.log('Setting user info from stored token:', userInfo); // Debug log
+      setUserInfo(userInfo);
+      
+      // Fetch dashboard statistics after successful login
       fetchDashboardStats(storedToken);
+      fetchMyCourses(storedToken);
+      fetchLiveSessions(storedToken);
     }
   }, []);
 
@@ -124,12 +334,20 @@ const StudentDashboard = () => {
         setIsLoggedIn(true);
         setError('');
         
-        // Store token in localStorage for persistence
-        localStorage.setItem('authToken', data.access_token);
+        // Extract user info from token
+        const userInfo = getUserInfoFromToken(data.access_token);
+        console.log('Setting user info from login:', userInfo); // Debug log
+        setUserInfo(userInfo);
+        
+        // Store token in localStorage for persistence (using 'token' key to match MyCourses component)
+        localStorage.setItem('token', data.access_token);  // Changed from 'authToken' to 'token'
+        localStorage.setItem('authToken', data.access_token);  // Keep both for compatibility
         localStorage.setItem('refreshToken', data.refresh_token);
         
         // Fetch dashboard statistics after successful login
         fetchDashboardStats(data.access_token);
+        fetchMyCourses(data.access_token);
+        fetchLiveSessions(data.access_token);
       } else {
         // Login failed
         setError(data.detail || 'Invalid email or password');
@@ -270,6 +488,7 @@ const StudentDashboard = () => {
     setResetMessage('');
     setForgotPasswordEmail('');
     setAuthToken('');
+    setUserInfo({ name: '', email: '' });
     setDashboardStats({
       total_courses: 0,
       completed_courses: 0,
@@ -277,9 +496,12 @@ const StudentDashboard = () => {
       quizzes_due: 0,
       certificates_earned: 0
     });
+    setMyCourses([]);
+    setLiveSessions([]);
     
-    // Clear stored tokens
-    localStorage.removeItem('authToken');
+    // Clear stored tokens (both keys for compatibility)
+    localStorage.removeItem('token');        // New key for MyCourses compatibility
+    localStorage.removeItem('authToken');    // Original key
     localStorage.removeItem('refreshToken');
   };
 
@@ -490,11 +712,15 @@ const StudentDashboard = () => {
       <div className="w-full max-w-6xl">
         <div className="flex justify-between items-center mb-4">
           <button
-            onClick={() => fetchDashboardStats(authToken)}
-            disabled={dashboardLoading}
+            onClick={() => {
+              fetchDashboardStats(authToken);
+              fetchMyCourses(authToken);
+              fetchLiveSessions(authToken);
+            }}
+            disabled={dashboardLoading || coursesLoading || liveSessionsLoading}
             className="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded shadow transition flex items-center"
           >
-            {dashboardLoading ? (
+            {(dashboardLoading || coursesLoading || liveSessionsLoading) ? (
               <>
                 <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -513,7 +739,15 @@ const StudentDashboard = () => {
             Logout
           </button>
         </div>
-        <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-10 drop-shadow-lg">👩‍🎓 Student Dashboard</h2>
+        
+        {/* Welcome Message */}
+      
+        
+        <h2 className="text-3xl sm:text-4xl font-bold text-center text-green-800 mb-10 drop-shadow-lg">
+          👩‍🎓 {userInfo.name && userInfo.name !== '' ? `${userInfo.name}'s Dashboard` : 'Student Dashboard'}
+        </h2>
+        
+     
 
         {/* Stats Overview */}
         <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 justify-center mb-12">
@@ -537,43 +771,139 @@ const StudentDashboard = () => {
 
         {/* My Courses */}
         <div className="bg-white rounded-2xl shadow-lg border border-green-100 mb-10 p-8">
-          <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6">
             <h3 className="text-xl font-bold text-green-700">My Courses</h3>
-            <Link to="/mycourse"> <button className="bg-green-500 hover:bg-green-600 text-white font-semibold px-4 py-2 rounded shadow transition">
-              My Course
-            </button></Link>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/my-courses">
+                <button className="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2 rounded shadow transition">
+                  My Courses
+                </button>
+              </Link>
+              <Link to="/Submit-Assign">
+                <button className="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2 rounded shadow transition">
+                  Submit Assignment
+                </button>
+              </Link>
+              <Link to="/take-quiz/:quizId">
+                <button className="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2 rounded shadow transition">
+                  Take Quiz
+                </button>
+              </Link>
+              <Link to="/grades">
+                <button className="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2 rounded shadow transition">
+                  Quiz Result
+                </button>
+              </Link>
+              <Link to="/recording">
+                <button className="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2 rounded shadow transition">
+                  Recorded Classes
+                </button>
+              </Link>
+            </div>
           </div>
-          <ul className="space-y-3">
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-green-900">Spoken English Mastery</span>
-              <span className="bg-green-100 text-green-700 px-3 py-1 rounded">Ongoing</span>
-            </li>
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-green-900">IELTS Preparation</span>
-              <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded">Upcoming</span>
-            </li>
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-green-900">Business English Communication</span>
-              <span className="bg-gray-100 text-gray-700 px-3 py-1 rounded">Completed</span>
-            </li>
-          </ul>
+          
+          {coursesLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex justify-between items-center animate-pulse">
+                  <div className="bg-gray-200 h-4 w-48 rounded"></div>
+                  <div className="bg-gray-200 h-6 w-20 rounded"></div>
+                </div>
+              ))}
+            </div>
+          ) : myCourses.length > 0 ? (
+            <ul className="space-y-3">
+              {myCourses.map((course) => (
+                <li key={course.id} className="flex justify-between items-center">
+                  <div className="flex-1">
+                    <span className="font-medium text-green-900">{course.title}</span>
+                    {course.instructor_name && (
+                      <div className="text-sm text-gray-600">
+                        Instructor: {course.instructor_name}
+                      </div>
+                    )}
+                    {course.progress !== undefined && (
+                      <div className="text-xs text-gray-500 mt-1">
+                        Progress: {course.progress}%
+                      </div>
+                    )}
+                  </div>
+                  <span 
+                    className={`px-3 py-1 rounded text-sm font-medium ${
+                      course.status === 'Completed' 
+                        ? 'bg-green-100 text-green-700'
+                        : course.status === 'Ongoing'
+                        ? 'bg-blue-100 text-blue-700'
+                        : course.status === 'Just Started'
+                        ? 'bg-yellow-100 text-yellow-700'
+                        : 'bg-gray-100 text-gray-700'
+                    }`}
+                  >
+                    {course.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="text-center py-8 text-gray-500">
+              <p className="text-lg font-medium mb-2">No courses enrolled yet</p>
+              <p className="text-sm">Browse and enroll in courses to see them here!</p>
+              <Link to="/browse">
+                <button className="mt-4 bg-green-500 hover:bg-green-600 text-white font-semibold px-6 py-2 rounded shadow transition">
+                  Browse Courses
+                </button>
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Upcoming Live Classes */}
         <div className="bg-white rounded-2xl shadow-lg border border-blue-100 mb-10 p-8">
           <h3 className="text-xl font-bold text-blue-700 mb-6">Upcoming Live Classes</h3>
-          <ul className="space-y-3">
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-blue-900">IELTS Speaking Practice</span>
-              <span className="text-sm text-gray-600">Aug 2, 2025 - 7:00 PM</span>
-              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded">Join</button>
-            </li>
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-blue-900">Business Email Writing</span>
-              <span className="text-sm text-gray-600">Aug 3, 2025 - 6:00 PM</span>
-              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded">Join</button>
-            </li>
-          </ul>
+          
+          {liveSessionsLoading ? (
+            <div className="space-y-3">
+              {[1, 2].map((i) => (
+                <div key={i} className="flex justify-between items-center animate-pulse">
+                  <div className="flex-1">
+                    <div className="bg-gray-200 h-4 w-48 rounded mb-2"></div>
+                    <div className="bg-gray-200 h-3 w-32 rounded"></div>
+                  </div>
+                  <div className="bg-gray-200 h-8 w-16 rounded"></div>
+                </div>
+              ))}
+            </div>
+          ) : liveSessions.length > 0 ? (
+            <ul className="space-y-3">
+              {liveSessions.map((session) => (
+                <li key={session.id} className="flex justify-between items-center">
+                  <div className="flex-1">
+                    <span className="font-medium text-blue-900">{session.title}</span>
+                    <div className="text-sm text-gray-600">
+                      Course: {session.course_title}
+                    </div>
+                    <div className="text-sm text-gray-600">
+                      Instructor: {session.instructor_name}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {formatSessionDate(session.scheduled_date)}
+                    </div>
+                  </div>
+                  <button 
+                    onClick={() => handleJoinSession(session)}
+                    className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded transition"
+                  >
+                    Join
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="text-center py-8 text-gray-500">
+              <p className="text-lg font-medium mb-2">No upcoming live classes</p>
+              <p className="text-sm">Live sessions will appear here when scheduled!</p>
+            </div>
+          )}
         </div>
 
         {/* Progress Report */}

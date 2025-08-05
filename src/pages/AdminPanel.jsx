@@ -1,10 +1,9 @@
-
 import { useEffect, useState } from 'react';
 import { FaBookOpen, FaCertificate, FaChalkboardTeacher, FaClipboardCheck, FaSignInAlt, FaSignOutAlt, FaUserPlus, FaUsers, FaUserShield } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 // Modal component for admin actions
 function ActionModal({ open, onClose, action, type, name, onConfirm, userData, onEditSubmit }) {
-  const [editForm, setEditForm] = useState({ name: '', email: '', role: '', title: '', category: '', status: '' });
+  const [editForm, setEditForm] = useState({ name: '', email: '', role: '', title: '', category: '', price: '', status: '' });
   const [loading, setLoading] = useState(false);
 
   // Initialize edit form when modal opens for edit action
@@ -14,6 +13,7 @@ function ActionModal({ open, onClose, action, type, name, onConfirm, userData, o
         setEditForm({
           title: userData.title || '',
           category: userData.category || '',
+          price: userData.price || '',
           status: userData.published ? 'Active' : 'Pending'
         });
       } else {
@@ -36,7 +36,7 @@ function ActionModal({ open, onClose, action, type, name, onConfirm, userData, o
   };
 
   if (!open) return null;
-  
+ 
   const actionColors = {
     Approve: 'bg-green-600',
     Reject: 'bg-red-600',
@@ -52,38 +52,51 @@ function ActionModal({ open, onClose, action, type, name, onConfirm, userData, o
   // Edit form modal
   if (action === 'Edit') {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-        <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md border-t-4 border-yellow-400 animate-fadeIn">
-          <h3 className="text-xl font-bold text-yellow-700 mb-4 text-center">Edit {type}</h3>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 p-4">
+        <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 w-full max-w-sm sm:max-w-md border-t-4 border-yellow-400 animate-fadeIn max-h-[90vh] overflow-y-auto">
+          <h3 className="text-lg sm:text-xl font-bold text-yellow-700 mb-4 text-center">Edit {type}</h3>
           <form onSubmit={handleEditSubmit} className="space-y-4">
             {type === 'Course' ? (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Title</label>
                   <input
                     type="text"
                     value={editForm.title}
                     onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
                     disabled={loading}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Category</label>
                   <input
                     type="text"
                     value={editForm.category}
                     onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
                     disabled={loading}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Price (₹)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={editForm.price}
+                    onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    placeholder="Enter price (e.g., 799.99)"
+                    disabled={loading}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Status</label>
                   <select
                     value={editForm.status}
                     onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                    className="w-full px-2 sm:px-3 py-1.5 sm:py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-yellow-500"
                     disabled={loading}
                   >
                     <option value="Pending">Pending</option>
@@ -128,17 +141,17 @@ function ActionModal({ open, onClose, action, type, name, onConfirm, userData, o
                 </div>
               </>
             )}
-            <div className="flex justify-center gap-4 mt-6">
-              <button 
-                type="submit" 
-                className="px-5 py-2 rounded font-bold text-white shadow bg-yellow-500 hover:bg-yellow-600 transition disabled:opacity-50"
+            <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-4 mt-4 sm:mt-6">
+              <button
+                type="submit"
+                className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-sm sm:text-base rounded font-bold text-white shadow bg-yellow-500 hover:bg-yellow-600 transition disabled:opacity-50"
                 disabled={loading}
               >
                 {loading ? 'Updating...' : 'Update'}
               </button>
-              <button 
+              <button
                 type="button"
-                className="px-5 py-2 rounded font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 shadow transition" 
+                className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-sm sm:text-base rounded font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 shadow transition"
                 onClick={onClose}
                 disabled={loading}
               >
@@ -153,22 +166,22 @@ function ActionModal({ open, onClose, action, type, name, onConfirm, userData, o
 
   // Confirmation modal for other actions
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md border-t-4 border-green-400 animate-fadeIn">
-        <h3 className="text-xl font-bold text-green-700 mb-4 text-center">{action} {type}</h3>
-        <div className="text-gray-700 text-center mb-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 w-full max-w-xs sm:max-w-sm lg:max-w-md border-t-4 border-green-400 animate-fadeIn">
+        <h3 className="text-lg sm:text-xl font-bold text-green-700 mb-3 sm:mb-4 text-center">{action} {type}</h3>
+        <div className="text-sm sm:text-base text-gray-700 text-center mb-4 sm:mb-6">
           Are you sure you want to <span className="font-semibold text-green-700">{action.toLowerCase()}</span> <span className="font-semibold">{type}</span> <span className="font-semibold text-blue-700">'{name}'</span>?
         </div>
-        <div className="flex justify-center gap-4">
-          <button 
-            className={`px-5 py-2 rounded font-bold text-white shadow ${color} hover:opacity-90 transition disabled:opacity-50`} 
+        <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-4">
+          <button
+            className={`flex-1 sm:flex-none px-3 sm:px-5 py-2 text-sm sm:text-base rounded font-bold text-white shadow ${color} hover:opacity-90 transition disabled:opacity-50`}
             onClick={onConfirm}
             disabled={loading}
           >
             {loading ? 'Processing...' : action}
           </button>
-          <button 
-            className="px-5 py-2 rounded font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 shadow transition" 
+          <button
+            className="flex-1 sm:flex-none px-3 sm:px-5 py-2 text-sm sm:text-base rounded font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 shadow transition"
             onClick={onClose}
             disabled={loading}
           >
@@ -225,7 +238,7 @@ function CertificateUploadModal({ open, onClose, onUpload }) {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
+   
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0];
       if (file.type === 'application/pdf') {
@@ -275,19 +288,19 @@ function CertificateUploadModal({ open, onClose, onUpload }) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-      <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-lg border-t-4 border-yellow-400 animate-fadeIn max-h-[90vh] overflow-y-auto">
-        <h3 className="text-xl font-bold text-yellow-700 mb-6 text-center">Upload Certificate</h3>
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40 p-4">
+      <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 lg:p-8 w-full max-w-sm sm:max-w-md lg:max-w-lg border-t-4 border-yellow-400 animate-fadeIn max-h-[90vh] overflow-y-auto">
+        <h3 className="text-lg sm:text-xl font-bold text-yellow-700 mb-4 sm:mb-6 text-center">Upload Certificate</h3>
+       
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Certificate Title */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Title *</label>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Certificate Title *</label>
             <input
               type="text"
               name="title"
               placeholder="e.g., React Development Certificate"
-              className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-yellow-300"
+              className="w-full px-2 sm:px-3 lg:px-4 py-1.5 sm:py-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-yellow-300"
               value={certificateForm.title}
               onChange={handleInputChange}
               required
@@ -296,12 +309,12 @@ function CertificateUploadModal({ open, onClose, onUpload }) {
 
           {/* Student Email */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Student Email *</label>
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1">Student Email *</label>
             <input
               type="email"
               name="studentEmail"
               placeholder="student@example.com"
-              className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-yellow-300"
+              className="w-full px-2 sm:px-3 lg:px-4 py-1.5 sm:py-2 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-yellow-300"
               value={certificateForm.studentEmail}
               onChange={handleInputChange}
               required
@@ -323,10 +336,10 @@ function CertificateUploadModal({ open, onClose, onUpload }) {
           {/* PDF File Upload */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Certificate PDF *</label>
-            <div 
+            <div
               className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-                dragActive 
-                  ? 'border-yellow-400 bg-yellow-50' 
+                dragActive
+                  ? 'border-yellow-400 bg-yellow-50'
                   : 'border-gray-300 hover:border-yellow-400'
               }`}
               onDragEnter={handleDrag}
@@ -341,7 +354,7 @@ function CertificateUploadModal({ open, onClose, onUpload }) {
                 className="hidden"
                 id="pdfUpload"
               />
-              
+             
               {certificateForm.pdfFile ? (
                 <div className="text-center">
                   <div className="text-green-600 font-medium mb-2">✓ File Selected</div>
@@ -378,9 +391,9 @@ function CertificateUploadModal({ open, onClose, onUpload }) {
 
           {/* Submit Buttons */}
           <div className="flex justify-center gap-4 mt-6">
-            <button 
+            <button
               type="submit"
-              className="px-6 py-2 rounded font-bold text-white shadow bg-yellow-500 hover:bg-yellow-600 transition disabled:opacity-50 flex items-center gap-2" 
+              className="px-6 py-2 rounded font-bold text-white shadow bg-yellow-500 hover:bg-yellow-600 transition disabled:opacity-50 flex items-center gap-2"
               disabled={loading || !certificateForm.pdfFile}
             >
               {loading ? (
@@ -392,9 +405,9 @@ function CertificateUploadModal({ open, onClose, onUpload }) {
                 'Upload Certificate'
               )}
             </button>
-            <button 
+            <button
               type="button"
-              className="px-6 py-2 rounded font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 shadow transition" 
+              className="px-6 py-2 rounded font-bold text-gray-700 bg-gray-200 hover:bg-gray-300 shadow transition"
               onClick={handleClose}
               disabled={loading}
             >
@@ -418,7 +431,7 @@ const adminStats = [
 // Dynamic stats labels for mapping backend data
 const getStatsData = (stats) => {
   if (!stats) return adminStats; // Return default if no backend data
-  
+ 
   return [
     { id: 1, label: 'Total Students', value: stats.total_students || 0, icon: <FaUsers className="text-blue-600 text-2xl" /> },
     { id: 2, label: 'Courses', value: stats.total_courses || 0, icon: <FaBookOpen className="text-green-600 text-2xl" /> },
@@ -429,22 +442,21 @@ const getStatsData = (stats) => {
 };
 
 const tabs = [
-  { key: 'dashboard', label: 'Dashboard', icon: <FaUserShield className="inline mr-1" /> },
-  { key: 'students', label: 'Manage Students', icon: <FaUsers className="inline mr-1" /> },
-  { key: 'courses', label: 'Manage Courses', icon: <FaBookOpen className="inline mr-1" /> },
-  { key: 'assignments', label: 'Manage Assignments', icon: <FaClipboardCheck className="inline mr-1" /> },
-  { key: 'instructors', label: 'Manage Instructors', icon: <FaChalkboardTeacher className="inline mr-1" /> },
-  { key: 'certificates', label: 'Certificates', icon: <FaCertificate className="inline mr-1" /> },
+  { key: 'dashboard', label: 'Dashboard', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5v14l11-7z" /></svg> },
+  { key: 'students', label: 'Manage Students', icon: <FaUsers className="w-5 h-5" /> },
+  { key: 'courses', label: 'Manage Courses', icon: <FaBookOpen className="w-5 h-5" /> },
+  { key: 'instructors', label: 'Manage Instructors', icon: <FaChalkboardTeacher className="w-5 h-5" /> },
+  { key: 'certificates', label: 'Certificates', icon: <FaCertificate className="w-5 h-5" /> },
 ];
 
 function AdminPanel() {
   // Modal state - enhanced to store user data for editing
-  const [modal, setModal] = useState({ 
-    open: false, 
-    action: '', 
-    type: '', 
-    name: '', 
-    userData: null 
+  const [modal, setModal] = useState({
+    open: false,
+    action: '',
+    type: '',
+    name: '',
+    userData: null
   });
   // Authentication state
   const [isAuth, setIsAuth] = useState(() => {
@@ -459,12 +471,18 @@ function AdminPanel() {
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [stats, setStats] = useState(null); // Will store real backend stats
-  
+ 
   // Data states for different tabs
   const [students, setStudents] = useState([]);
   const [instructors, setInstructors] = useState([]);
   const [courses, setCourses] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
+
+  // Pagination states
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState(1);
+  const [studentsPerPage] = useState(10);
+  const [totalStudents, setTotalStudents] = useState(0);
 
   // Certificate upload modal state
   const [certificateUploadModal, setCertificateUploadModal] = useState(false);
@@ -488,16 +506,16 @@ function AdminPanel() {
       }
 
       console.log('Validating stored token...');
-      
+     
       // Try to decode and check token expiration
       try {
         const tokenPayload = JSON.parse(atob(token.split('.')[1]));
         const currentTime = Date.now() / 1000;
-        
+       
         console.log('Token payload:', tokenPayload);
         console.log('Token expires at:', new Date(tokenPayload.exp * 1000));
         console.log('Current time:', new Date());
-        
+       
         if (tokenPayload.exp < currentTime) {
           console.error('Token has expired');
           handleLogout();
@@ -516,7 +534,7 @@ function AdminPanel() {
           'Content-Type': 'application/json',
         },
       });
-      
+     
       if (!response.ok) {
         const errorData = await response.json();
         console.error('Token validation failed:', response.status, errorData);
@@ -571,7 +589,7 @@ function AdminPanel() {
     try {
       const token = localStorage.getItem('adminToken');
       console.log('Using token for students fetch:', token ? 'Token exists' : 'No token found');
-      
+     
       if (!token) {
         console.error('No admin token found');
         setIsAuth(false);
@@ -584,10 +602,11 @@ function AdminPanel() {
           'Content-Type': 'application/json',
         },
       });
-      
+     
       if (response.ok) {
         const data = await response.json();
         setStudents(data.users);
+        setTotalStudents(data.users.length);
         console.log('Students data:', data.users);
       } else {
         const errorData = await response.json();
@@ -604,6 +623,36 @@ function AdminPanel() {
     }
   };
 
+  // Pagination functions
+  const getPaginatedStudents = () => {
+    const startIndex = (currentPage - 1) * studentsPerPage;
+    const endIndex = startIndex + studentsPerPage;
+    return students.slice(startIndex, endIndex);
+  };
+
+  const totalPages = Math.ceil(totalStudents / studentsPerPage);
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
+
+  // Reset to first page when students data changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [students.length]);
+
   // Fetch instructors data from backend
   const fetchInstructors = async () => {
     setLoadingData(true);
@@ -615,7 +664,7 @@ function AdminPanel() {
           'Content-Type': 'application/json',
         },
       });
-      
+     
       if (response.ok) {
         const data = await response.json();
         setInstructors(data.users);
@@ -641,7 +690,7 @@ function AdminPanel() {
           'Content-Type': 'application/json',
         },
       });
-      
+     
       if (response.ok) {
         const data = await response.json();
         setCourses(data);
@@ -661,7 +710,7 @@ function AdminPanel() {
     try {
       const token = localStorage.getItem('adminToken');
       console.log('Using token for dashboard fetch:', token ? 'Token exists' : 'No token found');
-      
+     
       if (!token) {
         console.error('No admin token found');
         setIsAuth(false);
@@ -674,7 +723,7 @@ function AdminPanel() {
           'Content-Type': 'application/json',
         },
       });
-      
+     
       if (response.ok) {
         const data = await response.json();
         setStats(data.stats);
@@ -707,25 +756,25 @@ function AdminPanel() {
 
   // Modal openers for each action - enhanced to pass user data
   const openModal = (action, type, name, userData = null) => {
-    setModal({ 
-      open: true, 
-      action, 
-      type, 
-      name, 
-      userData 
+    setModal({
+      open: true,
+      action,
+      type,
+      name,
+      userData
     });
   };
-  
+ 
   const closeModal = () => {
-    setModal({ 
-      open: false, 
-      action: '', 
-      type: '', 
-      name: '', 
-      userData: null 
+    setModal({
+      open: false,
+      action: '',
+      type: '',
+      name: '',
+      userData: null
     });
   };
-  
+ 
   // Handle user update via API
   const handleUserUpdate = async (editForm) => {
     try {
@@ -746,18 +795,18 @@ function AdminPanel() {
           role: editForm.role
         })
       });
-      
+     
       if (response.ok) {
         const result = await response.json();
         console.log('User updated successfully:', result);
-        
+       
         // Refresh the appropriate data based on current tab
         if (tab === 'students') {
           fetchStudents();
         } else if (tab === 'instructors') {
           fetchInstructors();
         }
-        
+       
         closeModal();
         alert(`${modal.type} updated successfully!`);
       } else {
@@ -770,7 +819,7 @@ function AdminPanel() {
       alert(`Error updating ${modal.type.toLowerCase()}: ${error.message}`);
     }
   };
-  
+ 
   // Handle user removal via API
   const handleUserRemove = async () => {
     try {
@@ -782,18 +831,18 @@ function AdminPanel() {
           'Content-Type': 'application/json',
         }
       });
-      
+     
       if (response.ok) {
         const result = await response.json();
         console.log('User removed successfully:', result);
-        
+       
         // Refresh the appropriate data based on current tab
         if (tab === 'students') {
           fetchStudents();
         } else if (tab === 'instructors') {
           fetchInstructors();
         }
-        
+       
         closeModal();
         alert(`${modal.type} removed successfully!`);
       } else {
@@ -820,14 +869,15 @@ function AdminPanel() {
         body: JSON.stringify({
           title: editForm.title,
           category: editForm.category,
+          price: parseFloat(editForm.price) || 0,
           published: editForm.status === 'Active'
         })
       });
-      
+     
       if (response.ok) {
         const result = await response.json();
         console.log('Course updated successfully:', result);
-        
+       
         fetchCourses();
         closeModal();
         alert(`${modal.type} updated successfully!`);
@@ -853,11 +903,11 @@ function AdminPanel() {
           'Content-Type': 'application/json',
         }
       });
-      
+     
       if (response.ok) {
         const result = await response.json();
         console.log('Course removed successfully:', result);
-        
+       
         fetchCourses();
         closeModal();
         alert(`${modal.type} removed successfully!`);
@@ -871,7 +921,7 @@ function AdminPanel() {
       alert(`Error removing ${modal.type.toLowerCase()}: ${error.message}`);
     }
   };
-  
+ 
   const confirmModal = () => {
     // Handle different actions
     if (modal.action === 'Remove' && modal.userData) {
@@ -890,7 +940,7 @@ function AdminPanel() {
     try {
       const token = localStorage.getItem('adminToken');
       console.log('Using token for certificate upload:', token ? 'Token exists' : 'No token found');
-      
+     
       if (!token) {
         alert('No authentication token found. Please login again.');
         handleLogout();
@@ -898,7 +948,7 @@ function AdminPanel() {
       }
 
       const formData = new FormData();
-      
+     
       // Append form data
       formData.append('title', certificateData.title);
       formData.append('student_email', certificateData.studentEmail);
@@ -920,7 +970,7 @@ function AdminPanel() {
         console.log('Certificate uploaded successfully:', result);
         setCertificateUploadModal(false);
         alert('Certificate uploaded successfully!');
-        
+       
         // Refresh certificates list if we're on the certificates tab
         if (tab === 'certificates') {
           // You can add fetchCertificates() here when you implement it
@@ -928,7 +978,7 @@ function AdminPanel() {
       } else {
         const error = await response.json();
         console.error('Failed to upload certificate:', response.status, error);
-        
+       
         if (response.status === 401 || error.detail === 'Invalid token') {
           alert('Authentication expired. Please login again.');
           handleLogout();
@@ -944,14 +994,14 @@ function AdminPanel() {
 
   // Backend authentication handlers
   const handleInput = e => setForm({ ...form, [e.target.name]: e.target.value });
-  
+ 
   const handleLogin = async (e) => {
     e.preventDefault();
     if (!form.email || !form.password) return setError('All fields required');
-    
+   
     setLoading(true);
     setError('');
-    
+   
     try {
       const response = await fetch('http://127.0.0.1:8000/admin/login', {
         method: 'POST',
@@ -963,26 +1013,26 @@ function AdminPanel() {
           password: form.password
         })
       });
-      
+     
       const data = await response.json();
-      
+     
       if (response.ok) {
         // Store admin token
         localStorage.setItem('adminToken', data.access_token);
-        
+       
         // Decode token to get user info (simple decode, not verification)
         const tokenPayload = JSON.parse(atob(data.access_token.split('.')[1]));
-        
+       
         localStorage.setItem('adminUser', JSON.stringify({
           email: tokenPayload.email,
           role: tokenPayload.role,
           user_id: tokenPayload.user_id
         }));
-        
+       
         setIsAuth(true);
         setError('');
         console.log('Admin login successful:', tokenPayload);
-        
+       
         // Fetch dashboard data after successful login
         setTimeout(() => fetchDashboardData(), 100);
       } else {
@@ -1004,10 +1054,10 @@ function AdminPanel() {
     if (form.password !== form.confirm) {
       return setError('Passwords do not match');
     }
-    
+   
     setLoading(true);
     setError('');
-    
+   
     try {
       const response = await fetch('http://127.0.0.1:8000/admin/register', {
         method: 'POST',
@@ -1021,30 +1071,30 @@ function AdminPanel() {
           role: 'admin'
         })
       });
-      
+     
       const data = await response.json();
-      
+     
       if (response.ok) {
         // Registration successful - check if we got tokens or just success message
         if (data.access_token) {
           // Got tokens, store them
           localStorage.setItem('adminToken', data.access_token);
-          
+         
           // Decode token to get user info
           const tokenPayload = JSON.parse(atob(data.access_token.split('.')[1]));
-          
+         
           localStorage.setItem('adminUser', JSON.stringify({
             name: form.name,
             email: tokenPayload.email,
             role: tokenPayload.role,
             user_id: tokenPayload.user_id
           }));
-          
+         
           setIsAuth(true);
           setAdminExists(true);
           setError('');
           console.log('Admin registration successful:', tokenPayload);
-          
+         
           // Fetch dashboard data after successful registration
           setTimeout(() => fetchDashboardData(), 100);
         } else {
@@ -1082,301 +1132,471 @@ function AdminPanel() {
       case 'dashboard':
         const currentStats = getStatsData(stats);
         return (
-          <div>
-            <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 mb-12">
+          <div className="space-y-6">
+            {/* Stats Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {currentStats.map(stat => (
-                <div key={stat.id} className="bg-white border border-blue-100 p-7 rounded-2xl shadow-lg flex flex-col items-center hover:shadow-2xl transition-shadow duration-300">
-                  <div className="mb-2">{stat.icon}</div>
-                  <div className="text-2xl font-bold text-blue-900 mb-1">{stat.value}</div>
-                  <div className="text-base text-gray-600 text-center font-medium">{stat.label}</div>
+                <div key={stat.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 hover:shadow-md transition-shadow">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm font-medium text-gray-600 mb-1 truncate">{stat.label}</p>
+                      <p className="text-xl sm:text-2xl font-bold text-gray-900">{stat.value}</p>
+                    </div>
+                    <div className="ml-4 p-2 sm:p-3 bg-blue-50 rounded-full flex-shrink-0">
+                      <div className="text-blue-600 text-lg sm:text-xl">{stat.icon}</div>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
-            
+
+            {/* Performance Charts Section */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              {/* School Performance Chart */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 space-y-3 sm:space-y-0">
+                  <h3 className="text-lg font-semibold text-gray-900">School Performance</h3>
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm">
+                    <div className="flex items-center">
+                      <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                      <span className="text-gray-600">This Week</span>
+                      <span className="font-semibold text-gray-900 ml-2">1,245</span>
+                    </div>
+                    <div className="flex items-center">
+                      <div className="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
+                      <span className="text-gray-600">Last Week</span>
+                      <span className="font-semibold text-gray-900 ml-2">1,356</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="h-48 sm:h-64 flex items-center justify-center bg-gray-50 rounded-lg">
+                  <span className="text-gray-500 text-sm sm:text-base">Chart Area - Performance Data</span>
+                </div>
+              </div>
+
+              {/* School Overview Chart */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 space-y-3 sm:space-y-0">
+                  <h3 className="text-lg font-semibold text-gray-900">School Overview</h3>
+                  <div className="flex flex-wrap gap-1 sm:gap-2">
+                    <button className="px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium text-blue-600 bg-blue-50 rounded-lg">Week</button>
+                    <button className="px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-700">Month</button>
+                    <button className="px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-700">Year</button>
+                    <button className="px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-700">All</button>
+                  </div>
+                </div>
+                <div className="h-48 sm:h-64 flex items-center justify-center bg-gray-50 rounded-lg">
+                  <span className="text-gray-500 text-sm sm:text-base">Chart Area - Overview Data</span>
+                </div>
+              </div>
+            </div>
+
             {/* Show pending approvals if available */}
             {stats?.pending_approvals && (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-6 mb-8">
+              <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 sm:p-6">
                 <h3 className="text-lg font-bold text-yellow-700 mb-4">Pending Approvals</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-yellow-600">{stats.pending_approvals.courses}</div>
-                    <div className="text-sm text-gray-600">Courses</div>
+                    <div className="text-xl sm:text-2xl font-bold text-yellow-600">{stats.pending_approvals.courses}</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Courses</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-yellow-600">{stats.pending_approvals.instructors}</div>
-                    <div className="text-sm text-gray-600">Instructors</div>
+                    <div className="text-xl sm:text-2xl font-bold text-yellow-600">{stats.pending_approvals.instructors}</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Instructors</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-yellow-600">{stats.pending_approvals.assignments}</div>
-                    <div className="text-sm text-gray-600">Assignments</div>
+                    <div className="text-xl sm:text-2xl font-bold text-yellow-600">{stats.pending_approvals.assignments}</div>
+                    <div className="text-xs sm:text-sm text-gray-600">Assignments</div>
                   </div>
                 </div>
               </div>
             )}
-            
-            {/* Full Platform Control & Management Sections */}
-            <div className="grid gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mt-8 mb-4">
-              <div className="bg-white rounded-2xl shadow-lg border border-green-100 p-8 flex flex-col gap-3">
-                <h3 className="text-lg font-bold text-green-700 mb-2">Full Platform Control</h3>
-                <ul className="list-disc ml-5 text-gray-700 text-sm">
-                  <li>Global settings & configuration</li>
-                  <li>System status & analytics</li>
-                  <li>Custom CMS pages (About, Contact, Privacy)</li>
+
+            {/* Quick Actions */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3">Platform Control</h3>
+                <ul className="space-y-2 text-sm text-gray-600">
+                  <li>• Global settings & configuration</li>
+                  <li>• System status & analytics</li>
+                  <li>• Custom CMS pages</li>
                 </ul>
               </div>
-              <div className="bg-white rounded-2xl shadow-lg border border-blue-100 p-8 flex flex-col gap-3">
-                <h3 className="text-lg font-bold text-blue-700 mb-2">Manage Instructors & Students</h3>
-                <ul className="list-disc ml-5 text-gray-700 text-sm">
-                  <li>View, approve, or reject instructors</li>
-                  <li>Manual student enrollment</li>
-                  <li>Bulk import/export</li>
-                  <li>Content moderation</li>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3">User Management</h3>
+                <ul className="space-y-2 text-sm text-gray-600">
+                  <li>• View, approve instructors</li>
+                  <li>• Manual student enrollment</li>
+                  <li>• Bulk import/export</li>
+                  <li>• Content moderation</li>
                 </ul>
               </div>
-              <div className="bg-white rounded-2xl shadow-lg border border-purple-100 p-8 flex flex-col gap-3">
-                <h3 className="text-lg font-bold text-purple-700 mb-2">Course & Category Control</h3>
-                <ul className="list-disc ml-5 text-gray-700 text-sm">
-                  <li>Create, edit, or delete courses</li>
-                  <li>Manage categories & tags</li>
-                  <li>Approve/reject course submissions</li>
-                  <li>Assign instructors</li>
-                </ul>
-              </div>
-              <div className="bg-white rounded-2xl shadow-lg border border-yellow-100 p-8 flex flex-col gap-3">
-                <h3 className="text-lg font-bold text-yellow-700 mb-2">Commission, Revenue & Payout</h3>
-                <ul className="list-disc ml-5 text-gray-700 text-sm">
-                  <li>Set instructor commission rates</li>
-                  <li>View revenue analytics</li>
-                  <li>Manage payouts & withdrawal requests</li>
-                </ul>
-              </div>
-              <div className="bg-white rounded-2xl shadow-lg border border-pink-100 p-8 flex flex-col gap-3">
-                <h3 className="text-lg font-bold text-pink-700 mb-2">Content Moderation</h3>
-                <ul className="list-disc ml-5 text-gray-700 text-sm">
-                  <li>Review and moderate course content</li>
-                  <li>Flag inappropriate material</li>
-                  <li>Audit assignment/quiz submissions</li>
-                </ul>
-              </div>
-              <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 flex flex-col gap-3">
-                <h3 className="text-lg font-bold text-gray-700 mb-2">Custom CMS & Legal Pages</h3>
-                <ul className="list-disc ml-5 text-gray-700 text-sm">
-                  <li>Edit About, Contact, Privacy Policy</li>
-                  <li>Manage Terms & Conditions</li>
-                  <li>Site branding & information</li>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 md:col-span-2 xl:col-span-1">
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3">Course Control</h3>
+                <ul className="space-y-2 text-sm text-gray-600">
+                  <li>• Create, edit, delete courses</li>
+                  <li>• Manage categories & tags</li>
+                  <li>• Approve course submissions</li>
+                  <li>• Assign instructors</li>
                 </ul>
               </div>
             </div>
-            <div className="text-center text-gray-500 mt-8">Welcome to the Admin Dashboard. Use the sections above for full control and management of the LMS platform.</div>
           </div>
         );
       case 'students':
         return (
-          <div className="bg-white rounded-xl p-8 shadow">
-            <h3 className="text-xl font-bold text-blue-700 mb-6">Manage Students</h3>
-            <div className="mb-4 flex gap-4">
-              <input type="text" placeholder="Search students..." className="border px-3 py-2 rounded w-1/2" />
-              <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Manual Enrollment</button>
-              <button 
-                onClick={fetchStudents}
-                className="bg-blue-500 text-white px-4 py-2 rounded font-semibold"
-                disabled={loadingData}
-              >
-                {loadingData ? 'Loading...' : 'Refresh'}
-              </button>
+          <div className="space-y-6">
+            {/* Header Actions */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex-1 max-w-md">
+                <input
+                  type="text"
+                  placeholder="Search students..."
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+              <div className="flex gap-3">
+                <button className="px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors">
+                  Manual Enrollment
+                </button>
+                <button
+                  onClick={fetchStudents}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  disabled={loadingData}
+                >
+                  {loadingData ? 'Loading...' : 'Refresh'}
+                </button>
+              </div>
             </div>
-            
+           
             {loadingData ? (
-              <div className="text-center py-8">
-                <div className="text-blue-600">Loading students...</div>
+              <div className="flex items-center justify-center py-12">
+                <div className="flex items-center space-x-2 text-blue-600">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                  <span>Loading students...</span>
+                </div>
               </div>
             ) : (
-              <>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
                 {/* Table for medium/large screens */}
-                <div className="hidden sm:block">
-                  <table className="w-full text-left border-collapse mb-6">
-                    <thead>
-                      <tr className="bg-blue-50">
-                        <th className="py-2 px-4">Name</th>
-                        <th className="py-2 px-4">Email</th>
-                        <th className="py-2 px-4">Status</th>
-                        <th className="py-2 px-4">Joined</th>
-                        <th className="py-2 px-4">Actions</th>
+                <div className="hidden sm:block overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50 border-b border-gray-200">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {students.length > 0 ? students.map(s => (
-                        <tr key={s._id}>
-                          <td className="py-2 px-4">{s.name || 'N/A'}</td>
-                          <td className="py-2 px-4">{s.email}</td>
-                          <td className="py-2 px-4">
-                            <span className={`px-2 py-1 rounded text-xs font-semibold ${s.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                              {s.status}
-                            </span>
-                          </td>
-                          <td className="py-2 px-4">
-                            {s.created_at ? new Date(s.created_at).toLocaleDateString() : 'N/A'}
-                          </td>
-                          <td className="py-2 px-4 flex gap-2">
-                            <button 
-                              className="bg-yellow-400 text-white px-3 py-1 rounded text-xs hover:bg-yellow-500 transition" 
-                              onClick={() => openModal('Edit', 'Student', s.name || s.email, s)}
-                            >
-                              Edit
-                            </button>
-                            <button 
-                              className="bg-red-500 text-white px-3 py-1 rounded text-xs hover:bg-red-600 transition" 
-                              onClick={() => openModal('Remove', 'Student', s.name || s.email, s)}
-                            >
-                              Remove
-                            </button>
-                          </td>
-                        </tr>
-                      )) : (
+                    <tbody className="divide-y divide-gray-200">
+                      {getPaginatedStudents().length === 0 ? (
                         <tr>
-                          <td colSpan="5" className="py-8 text-center text-gray-500">
+                          <td colSpan="5" className="px-6 py-8 text-center text-gray-500">
                             No students found
                           </td>
                         </tr>
+                      ) : (
+                        getPaginatedStudents().map((student, index) => (
+                          <tr key={student._id || index} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex items-center">
+                                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                  <span className="text-blue-600 font-medium text-sm">
+                                    {(student.name || 'Unknown').charAt(0).toUpperCase()}
+                                  </span>
+                                </div>
+                                <div className="ml-3">
+                                  <div className="text-sm font-medium text-gray-900">{student.name || 'Unknown'}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {student.email || 'No email'}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                Active
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {student.created_at ? new Date(student.created_at).toLocaleDateString() : 'Unknown'}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                              <div className="flex space-x-2">
+                                <button
+                                  onClick={() => openModal('Edit', 'Student', student.name, student)}
+                                  className="text-blue-600 hover:text-blue-900"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => openModal('Remove', 'Student', student.name, student)}
+                                  className="text-red-600 hover:text-red-900"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
                       )}
                     </tbody>
                   </table>
                 </div>
-                
-                {/* Cards for small screens */}
-                <div className="sm:hidden grid grid-cols-1 gap-4">
-                  {students.length > 0 ? students.map(s => (
-                    <div key={s._id} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-blue-50">
-                      <div className="font-bold text-lg text-blue-700">{s.name || 'N/A'}</div>
-                      <div className="text-sm text-gray-700">Email: {s.email}</div>
-                      <div className="text-sm text-gray-700">
-                        Status: <span className={`font-semibold ${s.status === 'Active' ? 'text-green-600' : 'text-red-600'}`}>{s.status}</span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        Joined: {s.created_at ? new Date(s.created_at).toLocaleDateString() : 'N/A'}
-                      </div>
-                      <div className="flex gap-2 mt-2 flex-wrap">
-                        <button 
-                          className="bg-yellow-400 text-white px-3 py-1 rounded hover:bg-yellow-500 transition" 
-                          onClick={() => openModal('Edit', 'Student', s.name || s.email, s)}
-                        >
-                          Edit
-                        </button>
-                        <button 
-                          className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition" 
-                          onClick={() => openModal('Remove', 'Student', s.name || s.email, s)}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </div>
-                  )) : (
+
+                {/* Mobile Cards */}
+                <div className="sm:hidden space-y-4 p-4">
+                  {getPaginatedStudents().length === 0 ? (
                     <div className="text-center py-8 text-gray-500">
                       No students found
                     </div>
+                  ) : (
+                    getPaginatedStudents().map((student, index) => (
+                      <div key={student._id || index} className="bg-gray-50 rounded-lg p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                              <span className="text-blue-600 font-medium text-sm">
+                                {(student.name || 'Unknown').charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                            <div>
+                              <div className="font-medium text-gray-900">{student.name || 'Unknown'}</div>
+                              <div className="text-sm text-gray-500">{student.email || 'No email'}</div>
+                              <div className="text-xs text-gray-400 mt-1">
+                                Joined: {student.created_at ? new Date(student.created_at).toLocaleDateString() : 'Unknown'}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex space-x-2">
+                            <button
+                              onClick={() => openModal('Edit', 'Student', student.name, student)}
+                              className="text-blue-600 text-sm"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => openModal('Remove', 'Student', student.name, student)}
+                              className="text-red-600 text-sm"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))
                   )}
                 </div>
-              </>
+
+                {/* Pagination */}
+                {totalStudents > studentsPerPage && (
+                  <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl">
+                    <div className="flex items-center justify-between">
+                      <div className="text-sm text-gray-700">
+                        Showing {((currentPage - 1) * studentsPerPage) + 1} to {Math.min(currentPage * studentsPerPage, totalStudents)} of {totalStudents} students
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <button
+                          onClick={handlePrevPage}
+                          disabled={currentPage === 1}
+                          className="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Previous
+                        </button>
+                       
+                        {[...Array(totalPages)].map((_, index) => {
+                          const pageNumber = index + 1;
+                          if (pageNumber === 1 || pageNumber === totalPages || (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)) {
+                            return (
+                              <button
+                                key={pageNumber}
+                                onClick={() => handlePageChange(pageNumber)}
+                                className={`px-3 py-1 text-sm border rounded-lg ${
+                                  currentPage === pageNumber
+                                    ? 'bg-blue-600 text-white border-blue-600'
+                                    : 'border-gray-300 hover:bg-gray-100'
+                                }`}
+                              >
+                                {pageNumber}
+                              </button>
+                            );
+                          } else if (pageNumber === currentPage - 2 || pageNumber === currentPage + 2) {
+                            return <span key={pageNumber} className="text-gray-400">...</span>;
+                          }
+                          return null;
+                        })}
+                       
+                        <button
+                          onClick={handleNextPage}
+                          disabled={currentPage === totalPages}
+                          className="px-3 py-1 text-sm border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         );
       case 'courses':
         return (
-          <div className="bg-white rounded-xl p-8 shadow">
-            <h3 className="text-xl font-bold text-purple-700 mb-6">Manage Courses & Categories</h3>
-            <div className="mb-4 flex gap-4">
-            <Link to="/createcourse"> <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Add Course</button> </Link>  
-             
-              
+          <div className="space-y-6">
+            {/* Header Actions */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-bold text-purple-700 mb-1">Manage Courses</h3>
+                <p className="text-sm text-gray-600">Create, edit, and manage all courses</p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link to="/createcourse">
+                  <button className="w-full sm:w-auto px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors flex items-center justify-center gap-2">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Course
+                  </button>
+                </Link>
+                <button
+                  onClick={fetchCourses}
+                  className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  disabled={loadingData}
+                >
+                  {loadingData ? 'Loading...' : 'Refresh'}
+                </button>
+              </div>
             </div>
-            
+           
             {loadingData ? (
-              <div className="text-center py-8">
-                <div className="text-purple-600">Loading courses...</div>
+              <div className="flex items-center justify-center py-12">
+                <div className="flex items-center space-x-2 text-purple-600">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-600"></div>
+                  <span>Loading courses...</span>
+                </div>
               </div>
             ) : (
-              <>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
                 {/* Table for medium/large screens */}
-                <div className="hidden sm:block">
-                  <table className="w-full text-left border-collapse mb-6">
-                    <thead>
-                      <tr className="bg-purple-50">
-                        <th className="py-2 px-4">Course</th>
-                        <th className="py-2 px-4">Category</th>
-                        <th className="py-2 px-4">Instructor</th>
-                        <th className="py-2 px-4">Status</th>
-                        <th className="py-2 px-4">Actions</th>
+                <div className="hidden lg:block overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-purple-50 border-b border-gray-200">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Instructor</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {courses.length > 0 ? courses.map(c => (
-                        <tr key={c.id}>
-                          <td className="py-2 px-4">{c.title}</td>
-                          <td className="py-2 px-4">{c.category || 'N/A'}</td>
-                          <td className="py-2 px-4">{c.instructor || 'N/A'}</td>
-                          <td className="py-2 px-4">
-                            <span className={`px-2 py-1 rounded text-xs font-semibold ${c.published ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                              {c.published ? 'Active' : 'Pending'}
-                            </span>
-                          </td>
-                          <td className="py-2 px-4 flex gap-2">
-                            <button 
-                              className="bg-yellow-400 text-white px-3 py-1 rounded text-xs hover:bg-yellow-500 transition" 
-                              onClick={() => openModal('Edit', 'Course', c.title, c)}
-                            >
-                              Edit
-                            </button>
-                            <button 
-                              className="bg-red-500 text-white px-3 py-1 rounded text-xs hover:bg-red-600 transition" 
-                              onClick={() => openModal('Delete', 'Course', c.title, c)}
-                            >
-                              Delete
-                            </button>
-                          </td>
-                        </tr>
-                      )) : (
+                    <tbody className="divide-y divide-gray-200">
+                      {courses.length === 0 ? (
                         <tr>
-                          <td colSpan="5" className="py-8 text-center text-gray-500">
+                          <td colSpan="6" className="px-6 py-8 text-center text-gray-500">
                             No courses found
                           </td>
                         </tr>
+                      ) : (
+                        courses.map(c => (
+                          <tr key={c.id} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm font-medium text-gray-900">{c.title}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {c.category || 'N/A'}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                              ₹{c.price || 0}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {c.instructor_name || 'N/A'}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                c.published ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                              }`}>
+                                {c.published ? 'Active' : 'Pending'}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                              <div className="flex space-x-2">
+                                <button
+                                  onClick={() => openModal('Edit', 'Course', c.title, c)}
+                                  className="text-blue-600 hover:text-blue-900"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => openModal('Delete', 'Course', c.title, c)}
+                                  className="text-red-600 hover:text-red-900"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
                       )}
                     </tbody>
                   </table>
                 </div>
-                
-                {/* Cards for small screens */}
-                <div className="sm:hidden grid grid-cols-1 gap-4">
-                  {courses.length > 0 ? courses.map(c => (
-                    <div key={c.id} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-purple-50">
-                      <div className="font-bold text-lg text-purple-700">{c.title}</div>
-                      <div className="text-sm text-gray-700">Category: {c.category || 'N/A'}</div>
-                      <div className="text-sm text-gray-700">Instructor: {c.instructor || 'N/A'}</div>
-                      <div className="text-sm text-gray-700">
-                        Status: <span className={`font-semibold ${c.published ? 'text-green-600' : 'text-yellow-600'}`}>{c.published ? 'Active' : 'Pending'}</span>
-                      </div>
-                      <div className="flex gap-2 mt-2 flex-wrap">
-                        <button 
-                          className="bg-yellow-400 text-white px-3 py-1 rounded hover:bg-yellow-500 transition" 
-                          onClick={() => openModal('Edit', 'Course', c.title, c)}
-                        >
-                          Edit
-                        </button>
-                        <button 
-                          className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition" 
-                          onClick={() => openModal('Delete', 'Course', c.title, c)}
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  )) : (
+               
+                {/* Cards for small/medium screens */}
+                <div className="lg:hidden space-y-4 p-4">
+                  {courses.length === 0 ? (
                     <div className="text-center py-8 text-gray-500">
                       No courses found
                     </div>
+                  ) : (
+                    courses.map(c => (
+                      <div key={c.id} className="bg-purple-50 rounded-lg p-4 space-y-3">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-lg text-purple-700 truncate">{c.title}</h4>
+                            <div className="mt-2 space-y-1">
+                              <div className="flex items-center text-sm text-gray-600">
+                                <span className="font-medium w-20">Category:</span>
+                                <span>{c.category || 'N/A'}</span>
+                              </div>
+                              <div className="flex items-center text-sm text-gray-600">
+                                <span className="font-medium w-20">Price:</span>
+                                <span className="font-bold text-gray-900">₹{c.price || 0}</span>
+                              </div>
+                              <div className="flex items-center text-sm text-gray-600">
+                                <span className="font-medium w-20">Instructor:</span>
+                                <span>{c.instructor_name || 'N/A'}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                            c.published ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {c.published ? 'Active' : 'Pending'}
+                          </span>
+                        </div>
+                        <div className="flex gap-2 pt-2">
+                          <button
+                            onClick={() => openModal('Edit', 'Course', c.title, c)}
+                            className="flex-1 bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => openModal('Delete', 'Course', c.title, c)}
+                            className="flex-1 bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))
                   )}
                 </div>
-              </>
+              </div>
             )}
           </div>
         );
@@ -1389,7 +1609,7 @@ function AdminPanel() {
           <div className="bg-white rounded-xl p-8 shadow">
             <h3 className="text-xl font-bold text-pink-700 mb-6">Manage Assignments</h3>
             {/* Add Assignment button for medium/large screens */}
-            <div className="mb-4 flex gap-4 hidden sm:flex">
+            <div className="mb-4 hidden sm:flex gap-4">
               <Link to="/create-assignment">
               <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Add Assignment</button>
             </Link></div>
@@ -1459,187 +1679,344 @@ function AdminPanel() {
         );
       case 'instructors':
         return (
-          <div className="bg-white rounded-xl p-8 shadow">
-            <h3 className="text-xl font-bold text-green-700 mb-6">Manage Instructors</h3>
-            <div className="mb-4 flex gap-4">
-              <Link to="/add-instructor">
-                <button className="bg-green-500 text-white px-4 py-2 rounded font-semibold">Add Instructor</button>
-              </Link>
-              <button 
-                onClick={fetchInstructors}
-                className="bg-blue-500 text-white px-4 py-2 rounded font-semibold"
-                disabled={loadingData}
-              >
-                {loadingData ? 'Loading...' : 'Refresh'}
-              </button>
+          <div className="space-y-6">
+            {/* Header Actions */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-bold text-green-700 mb-1">Manage Instructors</h3>
+                <p className="text-sm text-gray-600">Add, edit, and manage all instructors</p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link to="/add-instructor">
+                  <button className="w-full sm:w-auto px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors flex items-center justify-center gap-2">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    Add Instructor
+                  </button>
+                </Link>
+                <button
+                  onClick={fetchInstructors}
+                  className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  disabled={loadingData}
+                >
+                  {loadingData ? 'Loading...' : 'Refresh'}
+                </button>
+              </div>
             </div>
-            
+           
             {loadingData ? (
-              <div className="text-center py-8">
-                <div className="text-green-600">Loading instructors...</div>
+              <div className="flex items-center justify-center py-12">
+                <div className="flex items-center space-x-2 text-green-600">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600"></div>
+                  <span>Loading instructors...</span>
+                </div>
               </div>
             ) : (
-              <>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200">
                 {/* Table for medium/large screens */}
-                <div className="hidden sm:block">
-                  <table className="w-full text-left border-collapse mb-6">
-                    <thead>
-                      <tr className="bg-green-50">
-                        <th className="py-2 px-4">Name</th>
-                        <th className="py-2 px-4">Email</th>
-                        <th className="py-2 px-4">Status</th>
-                        <th className="py-2 px-4">Joined</th>
-                        <th className="py-2 px-4">Actions</th>
+                <div className="hidden lg:block overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-green-50 border-b border-gray-200">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Instructor</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {instructors.length > 0 ? instructors.map(i => (
-                        <tr key={i._id}>
-                          <td className="py-2 px-4">{i.name || 'N/A'}</td>
-                          <td className="py-2 px-4">{i.email}</td>
-                          <td className="py-2 px-4">
-                            <span className={`px-2 py-1 rounded text-xs font-semibold ${i.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                              {i.status}
-                            </span>
-                          </td>
-                          <td className="py-2 px-4">
-                            {i.created_at ? new Date(i.created_at).toLocaleDateString() : 'N/A'}
-                          </td>
-                          <td className="py-2 px-4 flex gap-2">
-                            <button 
-                              className="bg-yellow-400 text-white px-3 py-1 rounded text-xs hover:bg-yellow-500 transition" 
-                              onClick={() => openModal('Edit', 'Instructor', i.name || i.email, i)}
-                            >
-                              Edit
-                            </button>
-                            <button 
-                              className="bg-red-500 text-white px-3 py-1 rounded text-xs hover:bg-red-600 transition" 
-                              onClick={() => openModal('Remove', 'Instructor', i.name || i.email, i)}
-                            >
-                              Remove
-                            </button>
-                          </td>
-                        </tr>
-                      )) : (
+                    <tbody className="divide-y divide-gray-200">
+                      {instructors.length === 0 ? (
                         <tr>
-                          <td colSpan="5" className="py-8 text-center text-gray-500">
+                          <td colSpan="5" className="px-6 py-8 text-center text-gray-500">
                             No instructors found
                           </td>
                         </tr>
+                      ) : (
+                        instructors.map(i => (
+                          <tr key={i._id} className="hover:bg-gray-50">
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex items-center">
+                                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                  <span className="text-green-600 font-medium text-sm">
+                                    {(i.name || 'Unknown').charAt(0).toUpperCase()}
+                                  </span>
+                                </div>
+                                <div className="ml-3">
+                                  <div className="text-sm font-medium text-gray-900">{i.name || 'Unknown'}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {i.email}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                                i.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                              }`}>
+                                {i.status}
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                              {i.created_at ? new Date(i.created_at).toLocaleDateString() : 'N/A'}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                              <div className="flex space-x-2">
+                                <button
+                                  onClick={() => openModal('Edit', 'Instructor', i.name || i.email, i)}
+                                  className="text-blue-600 hover:text-blue-900"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => openModal('Remove', 'Instructor', i.name || i.email, i)}
+                                  className="text-red-600 hover:text-red-900"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
                       )}
                     </tbody>
                   </table>
                 </div>
-                
-                {/* Cards for small screens */}
-                <div className="sm:hidden grid grid-cols-1 gap-4">
-                  {instructors.length > 0 ? instructors.map(i => (
-                    <div key={i._id} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-green-50">
-                      <div className="font-bold text-lg text-green-700">{i.name || 'N/A'}</div>
-                      <div className="text-sm text-gray-700">Email: {i.email}</div>
-                      <div className="text-sm text-gray-700">
-                        Status: <span className={`font-semibold ${i.status === 'Active' ? 'text-green-600' : 'text-red-600'}`}>{i.status}</span>
-                      </div>
-                      <div className="text-sm text-gray-700">
-                        Joined: {i.created_at ? new Date(i.created_at).toLocaleDateString() : 'N/A'}
-                      </div>
-                      <div className="flex gap-2 mt-2 flex-wrap">
-                        <button 
-                          className="bg-yellow-400 text-white px-3 py-1 rounded hover:bg-yellow-500 transition" 
-                          onClick={() => openModal('Edit', 'Instructor', i.name || i.email, i)}
-                        >
-                          Edit
-                        </button>
-                        <button 
-                          className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition" 
-                          onClick={() => openModal('Remove', 'Instructor', i.name || i.email, i)}
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    </div>
-                  )) : (
+               
+                {/* Cards for small/medium screens */}
+                <div className="lg:hidden space-y-4 p-4">
+                  {instructors.length === 0 ? (
                     <div className="text-center py-8 text-gray-500">
                       No instructors found
                     </div>
+                  ) : (
+                    instructors.map(i => (
+                      <div key={i._id} className="bg-green-50 rounded-lg p-4 space-y-3">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center space-x-3 flex-1 min-w-0">
+                            <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                              <span className="text-green-600 font-medium">
+                                {(i.name || 'Unknown').charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <h4 className="font-bold text-lg text-green-700 truncate">{i.name || 'Unknown'}</h4>
+                              <div className="mt-1 space-y-1">
+                                <div className="text-sm text-gray-600 truncate">{i.email}</div>
+                                <div className="text-xs text-gray-500">
+                                  Joined: {i.created_at ? new Date(i.created_at).toLocaleDateString() : 'N/A'}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                            i.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                          }`}>
+                            {i.status}
+                          </span>
+                        </div>
+                        <div className="flex gap-2 pt-2">
+                          <button
+                            onClick={() => openModal('Edit', 'Instructor', i.name || i.email, i)}
+                            className="flex-1 bg-blue-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => openModal('Remove', 'Instructor', i.name || i.email, i)}
+                            className="flex-1 bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))
                   )}
                 </div>
-              </>
+              </div>
             )}
           </div>
         );
       case 'certificates':
         const certificates = [
-          { title: 'Spoken English Mastery Certificate', student: 'Mohd Soyeb', status: 'Issued' },
-          { title: 'IELTS Preparation Certificate', student: 'Amit', status: 'Pending' },
+          { id: 1, title: 'Spoken English Mastery Certificate', student: 'Mohd Soyeb', status: 'Issued', date: '2024-01-15' },
+          { id: 2, title: 'IELTS Preparation Certificate', student: 'Amit', status: 'Pending', date: '2024-01-20' },
         ];
         return (
-          <div className="bg-white rounded-xl p-8 shadow">
-            <h3 className="text-xl font-bold text-yellow-700 mb-6">Manage Certificates</h3>
-            <div className="mb-4 flex gap-4">
-              <button 
-                onClick={() => setCertificateUploadModal(true)}
-                className="bg-green-500 text-white px-4 py-2 rounded font-semibold hover:bg-green-600 transition flex items-center gap-2"
-              >
-                <FaCertificate className="text-sm" />
-                Add Certificate
-              </button>
+          <div className="space-y-6">
+            {/* Header Actions */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-bold text-yellow-700 mb-1">Manage Certificates</h3>
+                <p className="text-sm text-gray-600">Issue, view, and manage certificates</p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => setCertificateUploadModal(true)}
+                  className="w-full sm:w-auto px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                >
+                  <FaCertificate className="w-4 h-4" />
+                  Add Certificate
+                </button>
+              </div>
             </div>
-            <div className="hidden sm:block">
-              <table className="w-full text-left border-collapse mb-6">
-                <thead>
-                  <tr className="bg-yellow-50">
-                    <th className="py-2 px-4">Title</th>
-                    <th className="py-2 px-4">Student</th>
-                    <th className="py-2 px-4">Status</th>
-                    <th className="py-2 px-4">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {certificates.map(c => (
-                    <tr key={c.title}>
-                      <td className="py-2 px-4">{c.title}</td>
-                      <td className="py-2 px-4">{c.student}</td>
-                      <td className="py-2 px-4">{c.status}</td>
-                      <td className="py-2 px-4 flex gap-2">
+           
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+              {/* Table for medium/large screens */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-yellow-50 border-b border-gray-200">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Certificate</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {certificates.length === 0 ? (
+                      <tr>
+                        <td colSpan="5" className="px-6 py-8 text-center text-gray-500">
+                          No certificates found
+                        </td>
+                      </tr>
+                    ) : (
+                      certificates.map(c => (
+                        <tr key={c.id} className="hover:bg-gray-50">
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <FaCertificate className="w-5 h-5 text-yellow-600" />
+                              </div>
+                              <div className="ml-3">
+                                <div className="text-sm font-medium text-gray-900">{c.title}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {c.student}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                              c.status === 'Issued' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                            }`}>
+                              {c.status}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {new Date(c.date).toLocaleDateString()}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div className="flex space-x-2">
+                              {c.status === 'Issued' ? (
+                                <>
+                                  <button
+                                    onClick={() => openModal('View', 'Certificate', c.title)}
+                                    className="text-yellow-600 hover:text-yellow-900"
+                                  >
+                                    View
+                                  </button>
+                                  <button
+                                    onClick={() => openModal('Revoke', 'Certificate', c.title)}
+                                    className="text-red-600 hover:text-red-900"
+                                  >
+                                    Revoke
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    onClick={() => openModal('Issue', 'Certificate', c.title)}
+                                    className="text-green-600 hover:text-green-900"
+                                  >
+                                    Issue
+                                  </button>
+                                  <button
+                                    onClick={() => openModal('Reject', 'Certificate', c.title)}
+                                    className="text-red-600 hover:text-red-900"
+                                  >
+                                    Reject
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+             
+              {/* Cards for small/medium screens */}
+              <div className="lg:hidden space-y-4 p-4">
+                {certificates.length === 0 ? (
+                  <div className="text-center py-8 text-gray-500">
+                    No certificates found
+                  </div>
+                ) : (
+                  certificates.map(c => (
+                    <div key={c.id} className="bg-yellow-50 rounded-lg p-4 space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center space-x-3 flex-1 min-w-0">
+                          <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <FaCertificate className="w-6 h-6 text-yellow-600" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h4 className="font-bold text-lg text-yellow-700 truncate">{c.title}</h4>
+                            <div className="mt-1 space-y-1">
+                              <div className="text-sm text-gray-600">Student: {c.student}</div>
+                              <div className="text-xs text-gray-500">
+                                Date: {new Date(c.date).toLocaleDateString()}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                          c.status === 'Issued' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
+                        }`}>
+                          {c.status}
+                        </span>
+                      </div>
+                      <div className="flex gap-2 pt-2">
                         {c.status === 'Issued' ? (
                           <>
-                            <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('View', 'Certificate', c.title)}>View</button>
-                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Revoke', 'Certificate', c.title)}>Revoke</button>
+                            <button
+                              onClick={() => openModal('View', 'Certificate', c.title)}
+                              className="flex-1 bg-yellow-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-yellow-700 transition-colors"
+                            >
+                              View
+                            </button>
+                            <button
+                              onClick={() => openModal('Revoke', 'Certificate', c.title)}
+                              className="flex-1 bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+                            >
+                              Revoke
+                            </button>
                           </>
                         ) : (
                           <>
-                            <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Issue', 'Certificate', c.title)}>Issue</button>
-                            <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Certificate', c.title)}>Reject</button>
+                            <button
+                              onClick={() => openModal('Issue', 'Certificate', c.title)}
+                              className="flex-1 bg-green-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors"
+                            >
+                              Issue
+                            </button>
+                            <button
+                              onClick={() => openModal('Reject', 'Certificate', c.title)}
+                              className="flex-1 bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-red-700 transition-colors"
+                            >
+                              Reject
+                            </button>
                           </>
                         )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="sm:hidden grid grid-cols-1 gap-4">
-              {certificates.map(c => (
-                <div key={c.title} className="border rounded-xl shadow p-4 flex flex-col gap-2 bg-yellow-50">
-                  <div className="font-bold text-lg text-yellow-700">{c.title}</div>
-                  <div className="text-sm text-gray-700">Student: {c.student}</div>
-                  <div className="text-sm text-gray-700">Status: <span className={`font-semibold ${c.status === 'Issued' ? 'text-green-600' : 'text-yellow-600'}`}>{c.status}</span></div>
-                  <div className="flex gap-2 mt-2 flex-wrap">
-                    {c.status === 'Issued' ? (
-                      <>
-                        <button className="bg-yellow-400 text-white px-3 py-1 rounded" onClick={() => openModal('View', 'Certificate', c.title)}>View</button>
-                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Revoke', 'Certificate', c.title)}>Revoke</button>
-                      </>
-                    ) : (
-                      <>
-                        <button className="bg-green-500 text-white px-3 py-1 rounded" onClick={() => openModal('Issue', 'Certificate', c.title)}>Issue</button>
-                        <button className="bg-red-500 text-white px-3 py-1 rounded" onClick={() => openModal('Reject', 'Certificate', c.title)}>Reject</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </div>
         );
@@ -1705,7 +2082,7 @@ function AdminPanel() {
             >
               {loading ? 'Please wait...' : (
                 <>
-                  {isRegister ? <FaUserPlus className="inline mr-1" /> : <FaSignInAlt className="inline mr-1" />} 
+                  {isRegister ? <FaUserPlus className="inline mr-1" /> : <FaSignInAlt className="inline mr-1" />}
                   {isRegister ? 'Create Admin Account' : 'Login'}
                 </>
               )}
@@ -1739,47 +2116,182 @@ function AdminPanel() {
 
   // Main admin panel UI
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-green-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
-      <div className="w-full max-w-6xl">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
-          <h2 className="text-3xl sm:text-4xl font-bold text-blue-800 drop-shadow-lg flex items-center">
-            <FaUserShield className="mr-2" /> Admin Panel
-          </h2>
+    <div className="min-h-screen w-full bg-gray-50 flex overflow-hidden">
+      {/* Mobile menu overlay */}
+      <div className={`fixed inset-0 z-40 lg:hidden ${tab === 'mobile-menu' ? 'block' : 'hidden'}`}>
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-75" onClick={() => setTab('dashboard')}></div>
+        <nav className="relative flex-1 flex flex-col max-w-xs w-full sm:max-w-sm bg-gradient-to-b from-purple-600 to-blue-700 shadow-xl">
+          <div className="absolute top-0 right-0 -mr-12 pt-2">
+            <button
+              onClick={() => setTab('dashboard')}
+              className="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+            >
+              <span className="sr-only">Close sidebar</span>
+              <svg className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+         
+          {/* Mobile Header */}
+          <div className="flex-shrink-0 flex items-center px-3 sm:px-4 py-3 sm:py-4 border-b border-purple-500">
+            <img src="/Logo3.png" alt="Logo" className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg" />
+            <span className="ml-2 sm:ml-3 text-white text-base sm:text-lg font-bold truncate">Younus LMS</span>
+          </div>
+         
+          {/* Mobile Navigation */}
+          <div className="mt-4 sm:mt-5 flex-1 h-0 overflow-y-auto">
+            <nav className="px-2 space-y-1">
+              {tabs.map(t => (
+                <button
+                  key={t.key}
+                  onClick={() => handleTabChange(t.key)}
+                  className={`group w-full flex items-center px-2 py-2.5 sm:py-2 text-sm font-medium rounded-md transition-colors ${
+                    tab === t.key
+                      ? 'bg-purple-800 text-white'
+                      : 'text-purple-100 hover:bg-purple-700 hover:text-white'
+                  }`}
+                >
+                  <span className="mr-3">{t.icon}</span>
+                  {t.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+         
+          {/* Mobile Logout */}
+          <div className="flex-shrink-0 p-3 sm:p-4">
+            <button
+              onClick={handleLogout}
+              className="group w-full flex items-center px-2 py-2.5 sm:py-2 text-sm font-medium text-purple-100 rounded-md hover:bg-red-600 hover:text-white transition-colors"
+            >
+              <FaSignOutAlt className="mr-3" />
+              Logout
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:flex lg:w-64 xl:w-72 lg:flex-col lg:fixed lg:inset-y-0">
+        <div className="flex-1 flex flex-col min-h-0 bg-gradient-to-b from-purple-600 to-blue-700 shadow-xl">
+          {/* Desktop Header */}
+          <div className="flex items-center h-16 flex-shrink-0 px-4 border-b border-purple-500">
+            <img src="/Logo3.png" alt="Logo" className="h-8 w-8 rounded-lg" />
+            <span className="ml-3 text-white text-xl font-bold">Younus LMS</span>
+          </div>
+         
+          {/* Desktop Navigation */}
+          <div className="flex-1 flex flex-col overflow-y-auto">
+            <nav className="flex-1 px-2 py-4 space-y-1">
+              <div className="px-3 text-xs font-semibold text-purple-200 uppercase tracking-wider mb-3">
+                Navigation
+              </div>
+              {tabs.map(t => (
+                <button
+                  key={t.key}
+                  onClick={() => handleTabChange(t.key)}
+                  className={`group w-full flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                    tab === t.key
+                      ? 'bg-purple-800 text-white shadow-lg border-r-4 border-orange-400'
+                      : 'text-purple-100 hover:bg-purple-700 hover:text-white'
+                  }`}
+                >
+                  <span className="mr-3">{t.icon}</span>
+                  {t.label}
+                </button>
+              ))}
+            </nav>
+           
+            {/* Desktop Logout */}
+            <div className="flex-shrink-0 p-4">
+              <button
+                onClick={handleLogout}
+                className="group w-full flex items-center px-3 py-2 text-sm font-medium text-purple-100 rounded-lg hover:bg-red-600 hover:text-white transition-all duration-200"
+              >
+                <FaSignOutAlt className="mr-3" />
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="lg:pl-64 xl:pl-72 flex flex-col flex-1 min-w-0">
+        {/* Mobile header */}
+        <div className="sticky top-0 z-10 lg:hidden pl-1 pt-1 sm:pl-3 sm:pt-3 bg-white shadow-sm">
           <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white font-bold px-4 py-2 rounded shadow transition"
+            onClick={() => setTab('mobile-menu')}
+            className="-ml-0.5 -mt-0.5 h-10 w-10 sm:h-12 sm:w-12 inline-flex items-center justify-center rounded-md text-gray-500 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-purple-500"
           >
-            <FaSignOutAlt /> Logout
+            <span className="sr-only">Open sidebar</span>
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
           </button>
         </div>
-        <div className="flex flex-wrap gap-2 mb-8">
-          {tabs.map(t => (
-            <button
-              key={t.key}
-              onClick={() => handleTabChange(t.key)}
-              className={`flex items-center px-4 py-2 rounded-full font-semibold transition border ${tab === t.key ? 'bg-green-600 text-white border-green-600 shadow' : 'bg-white text-green-800 border-green-200 hover:bg-green-50'}`}
-            >
-              {t.icon} {t.label}
-            </button>
-          ))}
-        </div>
-        {renderTab()}
-        <ActionModal
-          open={modal.open}
-          onClose={closeModal}
-          action={modal.action}
-          type={modal.type}
-          name={modal.name}
-          onConfirm={confirmModal}
-          userData={modal.userData}
-          onEditSubmit={handleUserUpdate}
-        />
-        <CertificateUploadModal
-          open={certificateUploadModal}
-          onClose={() => setCertificateUploadModal(false)}
-          onUpload={handleCertificateUpload}
-        />
+
+        {/* Page header */}
+        <header className="bg-white shadow-sm border-b border-gray-200">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8">
+            <div className="flex items-center justify-between h-14 sm:h-16">
+              <div className="flex items-center min-w-0 flex-1">
+                <div className="ml-2 sm:ml-4 lg:ml-0 min-w-0">
+                  <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900 flex items-center">
+                    <span className="mr-1.5 sm:mr-2 text-base sm:text-lg lg:text-xl">📊</span>
+                    <span className="hidden sm:inline truncate">{tabs.find(t => t.key === tab)?.label || 'Dashboard'}</span>
+                    <span className="sm:hidden truncate">{(tabs.find(t => t.key === tab)?.label || 'Dashboard').split(' ')[0]}</span>
+                  </h1>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1 hidden md:block truncate">Manage your learning management system</p>
+                </div>
+              </div>
+             
+              {/* Header actions */}
+              <div className="flex items-center space-x-1 sm:space-x-2 lg:space-x-4 flex-shrink-0">
+                <button className="p-1.5 sm:p-2 text-gray-400 hover:text-gray-500 transition-colors rounded-lg hover:bg-gray-100">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5-5-5h5v-12" />
+                  </svg>
+                </button>
+                <button className="p-1.5 sm:p-2 text-gray-400 hover:text-gray-500 transition-colors rounded-lg hover:bg-gray-100">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </button>
+                <div className="w-7 h-7 sm:w-8 sm:h-8 bg-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-white text-xs sm:text-sm font-medium">A</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* Content area */}
+        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 py-4 sm:py-6">
+            {renderTab()}
+          </div>
+        </main>
       </div>
+
+      {/* Modals */}
+      <ActionModal
+        open={modal.open}
+        onClose={closeModal}
+        action={modal.action}
+        type={modal.type}
+        name={modal.name}
+        onConfirm={confirmModal}
+        userData={modal.userData}
+        onEditSubmit={handleUserUpdate}
+      />
+      <CertificateUploadModal
+        open={certificateUploadModal}
+        onClose={() => setCertificateUploadModal(false)}
+        onUpload={handleCertificateUpload}
+      />
     </div>
   );
 }

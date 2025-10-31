@@ -20,6 +20,10 @@ const Navbar = () => {
 
   const navItems = [
     {
+      name: "Home",
+      link: "/"
+    },
+    {
       name: "Courses",
       dropdown: [
         { key: "fullCourse", title: "Browse Courses",link:"/browse" },
@@ -27,38 +31,26 @@ const Navbar = () => {
         { key: "courseCategory", title: "Course Category",link:"/category" },
       ],
     },
+    
     {
-      name: "Classes",
+      name: "Quiz",
       dropdown: [
-        { key: "schedule", title: "Schedule",link:"/schedule" },
-        { key: "recording", title: "Recorded Classes" ,link:"/recording" },
-        { key: "liveClass", title: "Live Classes", link:"/live" },
-      ],
-    },
-    {
-      name: "Quizzez",
-      dropdown: [
-        { key: "takeQuiz", title: "Take Quiz",link:"/take" },
-         { key: "quizResult", title: "Quiz Result",link:"/result" },
-        { key: "quizlist", title: "Quiz List",link:"/list" },
-       
-        { key: "createQuiz", title: "Create Quiz",link:"/create" },
+        { key: "check", title: "Check Your level",link:"/check" },
+        
       ],
     },
     {
       name: "Assignment",
       dropdown: [
-        { key: "submitAssignment", title: "Submit Assignment",link:"/Submit-Assign" },
-        { key: "grades", title: "View Grades",link:"/grades" },
-        { key: "createAssignment", title: "Create Assignment" ,link:"/create-assignment" },
-        { key: "assignmentkist", title: "Assignment List" ,link:"/assignment-list" },
+        { key: "students-login", title: "Student Login",link:"/students" },
+       
       ],
     },
     {
       name: "Certificates",
       dropdown: [
-        { key: "my_certificate", title: "My Certificates",link:"/my-certificate" },
-        { key: "verify_certificate", title: "Verify Certificates",link:"/certificate" },
+        { key: "certificate", title: "Student Certificate",link:"/students" },
+       
       ],
     },
     {
@@ -77,7 +69,7 @@ const Navbar = () => {
         {/* Logo Section */}
         <div className="flex items-center flex-shrink-0">
           <div className="flex items-center hover:cursor-pointer" onClick={() => navigate("/")}>
-            <img src="/logo2.png" alt="Logo" className="w-[160px] h-auto" />
+            <img src="/Logo3.png" alt="Logo" className="w-[160px] h-auto" />
           </div>
         </div>
 
@@ -122,7 +114,7 @@ const Navbar = () => {
                 
               ) : (
                 <NavLink
-                  href="#"
+                  to={item.link || "#"}
                   className="text-white text-base py-2 px-4 hover:text-blue-500 focus:text-blue-500 focus:outline-none transition-colors duration-300 "
                 >
                   {item.name}
@@ -200,7 +192,14 @@ const Navbar = () => {
                     </div>
                   </>
                 ) : (
-                  <NavLink className="text-white text-lg block py-3 px-4 hover:text-blue-500 focus:text-blue-500 focus:outline-none transition-colors duration-300">
+                  <NavLink 
+                    to={item.link || "#"}
+                    className="text-white text-lg block py-3 px-4 hover:text-blue-500 focus:text-blue-500 focus:outline-none transition-colors duration-300"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setOpenDropdown(null);
+                    }}
+                  >
                     {item.name}
                   </NavLink>
                 )}

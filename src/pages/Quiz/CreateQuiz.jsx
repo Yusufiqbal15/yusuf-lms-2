@@ -25,6 +25,10 @@ const CreateQuiz = () => {
     const [questionError, setQuestionError] = useState('');
     const [saving, setSaving] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [inputMethod, setInputMethod] = useState('manual'); // 'manual', 'paste', 'pdf'
+    const [bulkText, setBulkText] = useState('');
+    const [pdfFile, setPdfFile] = useState(null);
+    const [processingBulk, setProcessingBulk] = useState(false);
 
     // Check if instructor is logged in when component mounts
     useEffect(() => {
@@ -128,6 +132,167 @@ const CreateQuiz = () => {
 
     const handleRemoveQuestion = (idx) => {
         setQuiz((qz) => ({ ...qz, questions: qz.questions.filter((_, i) => i !== idx) }));
+    };
+
+    const processBulkText = () => {
+        if (!bulkText.trim()) {
+            setQuestionError('Please enter questions in the text area.');
+            return;
+        }
+
+        setProcessingBulk(true);
+        setQuestionError('');
+
+        try {
+            const lines = bulkText.split('\n').filter(line => line.trim());
+            const questions = [];
+            let currentQuestion = null;
+            let currentOptions = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                // Skip empty lines
+                if (!line) continue;
+
+                // Check if line starts with a number (question)
+                if (/^\d+\.?\s/.test(line)) {
+                    // Save previous question if exists
+                    if (currentQuestion) {
+                        questions.push(currentQuestion);
+                    }
+
+                    // Start new question
+                    const questionText = line.replace(/^\d+\.?\s/, '');
+                    currentQuestion = {
+                        text: questionText,
+                        type: 'mcq',
+                        options: ['', '', '', ''],
+                        answer: ''
+                    };
+                    currentOptions = [];
+                }
+                // Check if line starts with a letter (option)
+                else if (/^[a-d][\.\)]\s/i.test(line) && currentQuestion) {
+                    const optionText = line.replace(/^[a-d][\.\)]\s/i, '');
+                    currentOptions.push(optionText);
+                }
+                // Check if line starts with "Answer:" or "Ans:"
+                else if (/^(answer|ans):\s/i.test(line) && currentQuestion) {
+                    const answerText = line.replace(/^(answer|ans):\s/i, '');
+                    
+                    // Update question options and answer
+                    if (currentOptions.length > 0) {
+                        // Fill options array
+                        for (let j = 0; j < Math.min(4, currentOptions.length); j++) {
+                            currentQuestion.options[j] = currentOptions[j];
+                        }
+                        
+                        // Set correct answer
+                        const answerLetter = answerText.toLowerCase().trim();
+                        if (['a', 'b', 'c', 'd'].includes(answerLetter)) {
+                            const answerIndex = answerLetter.charCodeAt(0) - 97; // a=0, b=1, c=2, d=3
+                            if (answerIndex < currentOptions.length) {
+                                currentQuestion.answer = currentOptions[answerIndex];
+                            }
+                        } else {
+                            // Direct answer text
+                            currentQuestion.answer = answerText;
+                        }
+                    } else {
+                        // True/False or Fill in the blank
+                        if (['true', 'false'].includes(answerText.toLowerCase())) {
+                            currentQuestion.type = 'boolean';
+                            currentQuestion.answer = answerText.charAt(0).toUpperCase() + answerText.slice(1).toLowerCase();
+                        } else {
+                            currentQuestion.type = 'fill';
+                            currentQuestion.answer = answerText;
+                        }
+                    }
+                }
+            }
+
+            // Add the last question
+            if (currentQuestion) {
+                questions.push(currentQuestion);
+            }
+
+            // Validate and add questions
+            const validQuestions = questions.filter(q => {
+                return q.text && 
+                       ((q.type === 'mcq' && q.options.some(opt => opt) && q.answer) ||
+                        (q.type === 'boolean' && ['True', 'False'].includes(q.answer)) ||
+                        (q.type === 'fill' && q.answer));
+            });
+
+            if (validQuestions.length === 0) {
+                setQuestionError('No valid questions found. Please check the format.');
+                return;
+            }
+
+            // Add questions to quiz
+            setQuiz((qz) => ({ ...qz, questions: [...qz.questions, ...validQuestions] }));
+            setBulkText('');
+            setInputMethod('manual');
+            
+        } catch (error) {
+            console.error('Error processing bulk text:', error);
+            setQuestionError('Error processing questions. Please check the format.');
+        } finally {
+            setProcessingBulk(false);
+        }
+    };
+
+    const processPdfFile = async () => {
+        if (!pdfFile) {
+            setQuestionError('Please select a PDF file.');
+            return;
+        }
+
+        setProcessingBulk(true);
+        setQuestionError('');
+
+        try {
+            const formData = new FormData();
+            formData.append('file', pdfFile);
+
+            const token = localStorage.getItem('instructorToken');
+            const response = await fetch(`${API_BASE_URL}/quizzes/extract-questions`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.questions && data.questions.length > 0) {
+                    setQuiz((qz) => ({ ...qz, questions: [...qz.questions, ...data.questions] }));
+                    setPdfFile(null);
+                    setInputMethod('manual');
+                } else {
+                    setQuestionError('No questions found in the PDF. Please try manual entry.');
+                }
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                
+                if (response.status === 501) {
+                    // PDF processing not available
+                    setQuestionError('PDF processing is not available. Please install PyPDF2 on the server or use the copy-paste option.');
+                } else {
+                    // Other errors - show text area for manual copy-paste
+                    setQuestionError(errorData.detail || 'PDF processing failed. Please copy the text from PDF and use the paste option.');
+                }
+                setInputMethod('paste');
+            }
+        } catch (error) {
+            console.error('Error processing PDF:', error);
+            setQuestionError('Error processing PDF. Please try copying text from PDF and using paste option.');
+            setInputMethod('paste');
+        } finally {
+            setProcessingBulk(false);
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -346,8 +511,194 @@ const CreateQuiz = () => {
                     <div className="w-full flex items-center justify-center">
                         <div className="h-6 w-1 bg-gradient-to-b from-green-300 to-blue-200 rounded-full opacity-60"></div>
                     </div>
-                    {/* Add Question Section */}
-                    <div className="bg-green-50 rounded-xl p-5 shadow border border-green-100">
+
+                    {/* Input Method Selection */}
+                    <div className="bg-blue-50 rounded-xl p-5 shadow border border-blue-100">
+                        <h3 className="text-lg font-semibold text-blue-900 mb-3">How would you like to add questions?</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                            <button
+                                type="button"
+                                onClick={() => setInputMethod('manual')}
+                                className={`p-3 rounded-lg border-2 transition-all ${
+                                    inputMethod === 'manual' 
+                                        ? 'border-blue-500 bg-blue-100 text-blue-800' 
+                                        : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300'
+                                }`}
+                                disabled={saving || processingBulk}
+                            >
+                                <div className="text-center">
+                                    <span className="text-2xl block mb-1">✏️</span>
+                                    <span className="font-semibold">Manual Entry</span>
+                                    <p className="text-xs mt-1">Add questions one by one</p>
+                                </div>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setInputMethod('paste')}
+                                className={`p-3 rounded-lg border-2 transition-all ${
+                                    inputMethod === 'paste' 
+                                        ? 'border-blue-500 bg-blue-100 text-blue-800' 
+                                        : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300'
+                                }`}
+                                disabled={saving || processingBulk}
+                            >
+                                <div className="text-center">
+                                    <span className="text-2xl block mb-1">📝</span>
+                                    <span className="font-semibold">Copy & Paste</span>
+                                    <p className="text-xs mt-1">Paste formatted text</p>
+                                </div>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setInputMethod('pdf')}
+                                className={`p-3 rounded-lg border-2 transition-all ${
+                                    inputMethod === 'pdf' 
+                                        ? 'border-blue-500 bg-blue-100 text-blue-800' 
+                                        : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300'
+                                }`}
+                                disabled={saving || processingBulk}
+                            >
+                                <div className="text-center">
+                                    <span className="text-2xl block mb-1">📄</span>
+                                    <span className="font-semibold">Upload PDF</span>
+                                    <p className="text-xs mt-1">Extract from PDF file</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Copy & Paste Interface */}
+                    {inputMethod === 'paste' && (
+                        <div className="bg-yellow-50 rounded-xl p-5 shadow border border-yellow-100">
+                            <h3 className="text-lg font-semibold text-yellow-900 mb-3">Paste Questions</h3>
+                            <div className="mb-3">
+                                <label className="block text-sm font-semibold text-yellow-800 mb-2">
+                                    Format Instructions:
+                                </label>
+                                <div className="bg-yellow-100 p-3 rounded-lg text-xs text-yellow-800 mb-3">
+                                    <strong>Expected Format:</strong><br/>
+                                    <div className="font-mono bg-white p-2 rounded mt-1 text-black">
+                                        1. What is the capital of France?<br/>
+                                        a) London<br/>
+                                        b) Berlin<br/>
+                                        c) Paris<br/>
+                                        d) Madrid<br/>
+                                        Answer: c<br/><br/>
+                                        
+                                        2. The Earth is flat.<br/>
+                                        Answer: False<br/><br/>
+                                        
+                                        3. Complete: The sun rises in the ___<br/>
+                                        Answer: east<br/><br/>
+                                        
+                                        4. Which programming language is used for web development?<br/>
+                                        a. JavaScript<br/>
+                                        b. Python<br/>
+                                        c. Java<br/>
+                                        d. C++<br/>
+                                        Ans: a
+                                    </div>
+                                    <strong className="block mt-2">Tips:</strong><br/>
+                                    • Questions can start with numbers (1., 2., 3. or 1, 2, 3)<br/>
+                                    • Options can use a), b), c), d) OR a., b., c., d.<br/>
+                                    • Answers can be "Answer:" or "Ans:" followed by letter or text<br/>
+                                    • For True/False: just write "Answer: True" or "Answer: False"<br/>
+                                    • For fill-in-blanks: write the complete answer after "Answer:"
+                                </div>
+                                <textarea
+                                    value={bulkText}
+                                    onChange={(e) => setBulkText(e.target.value)}
+                                    placeholder="Paste your questions here following the format above..."
+                                    rows="10"
+                                    className="block w-full text-sm text-yellow-900 border border-yellow-200 rounded-lg px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-yellow-400 transition"
+                                    disabled={saving || processingBulk}
+                                />
+                            </div>
+                            {questionError && <div className="text-red-500 text-sm mb-2">{questionError}</div>}
+                            <div className="flex gap-2">
+                                <button
+                                    type="button"
+                                    onClick={processBulkText}
+                                    className="bg-gradient-to-r from-yellow-500 to-orange-600 hover:from-yellow-600 hover:to-orange-700 text-white font-semibold py-2 px-6 rounded-lg shadow transition-colors duration-200 text-sm"
+                                    disabled={saving || processingBulk || !bulkText.trim()}
+                                >
+                                    {processingBulk ? 'Processing...' : '📥 Process Questions'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setInputMethod('manual');
+                                        setBulkText('');
+                                        setQuestionError('');
+                                    }}
+                                    className="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 text-sm"
+                                    disabled={saving || processingBulk}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* PDF Upload Interface */}
+                    {inputMethod === 'pdf' && (
+                        <div className="bg-purple-50 rounded-xl p-5 shadow border border-purple-100">
+                            <h3 className="text-lg font-semibold text-purple-900 mb-3">Upload PDF Questions</h3>
+                            <div className="mb-3">
+                                <label className="block text-sm font-semibold text-purple-800 mb-2">
+                                    Upload PDF File:
+                                </label>
+                                <div className="bg-purple-100 p-3 rounded-lg text-xs text-purple-800 mb-3">
+                                    <strong>Tips:</strong><br/>
+                                    • PDF should contain clearly formatted questions<br/>
+                                    • Use numbered questions (1., 2., 3., etc.)<br/>
+                                    • Include options as a), b), c), d)<br/>
+                                    • Mark answers clearly as "Answer: a" or "Ans: a"<br/>
+                                    • If PDF processing fails, you can copy text and use paste option
+                                </div>
+                                <input
+                                    type="file"
+                                    accept=".pdf"
+                                    onChange={(e) => setPdfFile(e.target.files[0])}
+                                    className="block w-full text-sm text-purple-900 border border-purple-200 rounded-lg cursor-pointer bg-white focus:outline-none focus:ring-2 focus:ring-purple-400 transition"
+                                    disabled={saving || processingBulk}
+                                />
+                                {pdfFile && (
+                                    <div className="mt-2 text-purple-700 text-sm font-medium flex items-center gap-2">
+                                        <span role="img" aria-label="File">📎</span> 
+                                        {pdfFile.name} ({Math.round(pdfFile.size / 1024)} KB)
+                                    </div>
+                                )}
+                            </div>
+                            {questionError && <div className="text-red-500 text-sm mb-2">{questionError}</div>}
+                            <div className="flex gap-2">
+                                <button
+                                    type="button"
+                                    onClick={processPdfFile}
+                                    className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-semibold py-2 px-6 rounded-lg shadow transition-colors duration-200 text-sm"
+                                    disabled={saving || processingBulk || !pdfFile}
+                                >
+                                    {processingBulk ? 'Processing...' : '📄 Extract Questions'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setInputMethod('manual');
+                                        setPdfFile(null);
+                                        setQuestionError('');
+                                    }}
+                                    className="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200 text-sm"
+                                    disabled={saving || processingBulk}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Manual Add Question Section */}
+                    {inputMethod === 'manual' && (
+                        <div className="bg-green-50 rounded-xl p-5 shadow border border-green-100">
                         <h3 className="text-lg font-semibold text-green-900 mb-3">Add Question</h3>
                         <div className="mb-3">
                             <label className="block text-base font-semibold text-green-900 mb-1">Question <span className="text-red-500">*</span></label>
@@ -444,7 +795,8 @@ const CreateQuiz = () => {
                         >
                             ➕ Add Question
                         </button>
-                    </div>
+                        </div>
+                    )}
 
                     {/* List of Added Questions */}
                     {quiz.questions.length > 0 && (

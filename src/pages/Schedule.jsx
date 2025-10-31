@@ -5,7 +5,9 @@ const Schedule = () => {
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [instructorName, setInstructorName] = useState('');
+  const [deletingId, setDeletingId] = useState(null); // Track which schedule is being deleted
 
   // Check if instructor is logged in and token is valid
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -192,6 +194,118 @@ const Schedule = () => {
     }
   };
 
+  // Delete schedule function
+  const handleDeleteSchedule = async (scheduleId, scheduleTitle) => {
+    if (!window.confirm(`Are you sure you want to delete "${scheduleTitle}"? This action cannot be undone.`)) {
+      return;
+    }
+
+    setDeletingId(scheduleId); // Set loading state for this specific schedule
+
+    try {
+      const token = localStorage.getItem('instructorToken');
+      
+      if (!token) {
+        setError('Authentication required. Please login again.');
+        setDeletingId(null);
+        return;
+      }
+
+      console.log('Attempting to delete schedule:', scheduleId);
+      console.log('Full schedule object:', schedules.find(s => s.id === scheduleId));
+
+      // Try different possible endpoints
+      const possibleEndpoints = [
+        `http://127.0.0.1:8000/instructor/schedules/${scheduleId}`,
+        `http://127.0.0.1:8000/schedules/${scheduleId}`,
+        `http://127.0.0.1:8000/api/schedules/${scheduleId}`,
+        `http://127.0.0.1:8000/instructor/live-sessions/${scheduleId}`,
+        `http://127.0.0.1:8000/live-sessions/${scheduleId}`
+      ];
+
+      let response = null;
+      let endpointUsed = '';
+
+      // Try each endpoint until one works
+      for (const endpoint of possibleEndpoints) {
+        console.log(`Trying endpoint: ${endpoint}`);
+        
+        try {
+          response = await fetch(endpoint, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          });
+
+          console.log(`Response from ${endpoint}:`, response.status, response.statusText);
+          
+          if (response.status !== 404) {
+            endpointUsed = endpoint;
+            break; // Found working endpoint or got a different error
+          }
+        } catch (fetchError) {
+          console.log(`Network error with ${endpoint}:`, fetchError);
+          continue; // Try next endpoint
+        }
+      }
+
+      if (!response || response.status === 404) {
+        console.error('All endpoints returned 404 or failed');
+        setError('Delete endpoint not found. The schedule deletion feature may not be implemented yet on the backend.');
+        setDeletingId(null);
+        return;
+      }
+
+      console.log(`Using endpoint: ${endpointUsed}, Status: ${response.status}`);
+
+      if (response.ok) {
+        // Remove the deleted schedule from the state
+        setSchedules(schedules.filter(schedule => schedule.id !== scheduleId));
+        setError(''); // Clear any previous errors
+        setSuccessMessage(`"${scheduleTitle}" has been deleted successfully!`);
+        
+        // Clear success message after 3 seconds
+        setTimeout(() => setSuccessMessage(''), 3000);
+      } else {
+        const errorData = await response.text();
+        console.error('Delete error:', errorData);
+        
+        if (response.status === 401) {
+          setError('Session expired. Please login again.');
+          localStorage.removeItem('instructorToken');
+          localStorage.removeItem('instructorUser');
+        } else if (response.status === 403) {
+          setError('Access denied. You can only delete your own schedules.');
+        } else if (response.status === 404) {
+          setError('Schedule not found. It may have been already deleted.');
+          // Remove from local state anyway
+          setSchedules(schedules.filter(schedule => schedule.id !== scheduleId));
+        } else if (response.status === 405) {
+          setError('Delete operation not allowed. The backend may not support schedule deletion yet.');
+        } else {
+          setError(`Failed to delete schedule (${response.status}): ${errorData}`);
+        }
+      }
+    } catch (error) {
+      console.error('Network error deleting schedule:', error);
+      setError('Failed to connect to server. Please check your connection.');
+    } finally {
+      setDeletingId(null); // Clear loading state
+    }
+  };
+
+  // Edit schedule function
+  const handleEditSchedule = (schedule) => {
+    // Store the schedule data to edit in localStorage for the edit page
+    localStorage.setItem('scheduleToEdit', JSON.stringify(schedule));
+    
+    // Navigate to the schedule creation page with edit mode
+    // You can modify the URL to include edit mode or schedule ID
+    window.location.href = `/schedule?edit=${schedule.id}`;
+  };
+
   if (!isLoggedIn) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-100 py-8 px-2 sm:px-6 lg:px-12 flex items-center justify-center">
@@ -228,6 +342,21 @@ const Schedule = () => {
             </a>
           </div>
         </div>
+
+        {/* Success Message */}
+        {successMessage && (
+          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6">
+            <div className="flex justify-between items-center">
+              <div>{successMessage}</div>
+              <button
+                onClick={() => setSuccessMessage('')}
+                className="text-green-600 hover:text-green-800 font-bold text-lg"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Error Message */}
         {error && (
@@ -331,24 +460,30 @@ const Schedule = () => {
                   
                   <div className="flex gap-2">
                     <button 
-                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-3 rounded text-sm font-medium"
-                      onClick={() => {
-                        // TODO: Navigate to edit schedule page
-                        console.log(`Edit schedule: ${schedule.id}`);
-                      }}
+                      className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2 px-3 rounded text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      onClick={() => handleEditSchedule(schedule)}
+                      disabled={deletingId === schedule.id}
                     >
                       Edit
                     </button>
                     <button 
-                      className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-3 rounded text-sm font-medium"
+                      className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-3 rounded text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={() => {
-                        // TODO: Delete schedule with confirmation
-                        if (window.confirm('Are you sure you want to delete this class schedule?')) {
-                          console.log(`Delete schedule: ${schedule.id}`);
-                        }
+                        console.log('Schedule to delete:', schedule);
+                        console.log('Schedule ID:', schedule.id);
+                        console.log('All schedule keys:', Object.keys(schedule));
+                        handleDeleteSchedule(schedule.id, schedule.title);
                       }}
+                      disabled={deletingId === schedule.id}
                     >
-                      Delete
+                      {deletingId === schedule.id ? (
+                        <div className="flex items-center justify-center gap-1">
+                          <FaSpinner className="animate-spin text-xs" />
+                          <span>Deleting...</span>
+                        </div>
+                      ) : (
+                        'Delete'
+                      )}
                     </button>
                   </div>
                 </div>

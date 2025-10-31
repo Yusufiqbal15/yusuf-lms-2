@@ -32,13 +32,13 @@ const heroPics = [
   "/h4.jpg",
   "/h5.jpg"
 ];
-const pic1 = "/wipro.jpg";
-const pic2 = "/tata.jpg";
-const pic3 = "/mpl.jpg";
-const pic4 = "/sharekhan.jpg";
-const pic5 = "/mahindra.jpg";
-const pic6 = "/gaar.jpg";
-const pic7 = "/battery.jpg";
+const pic1 = "/pp1.jpg";
+const pic2 = "/pp2.jpg";
+const pic3 = "/pp6.jpg";
+const pic4 = "/pp3.jpg";
+const pic5 = "/pp4.jpg";
+const pic6 = "/pp5.jpg";
+const pic7 = "/pp7.jpg";
 
 const photos = [pic1, pic2, pic3, pic4, pic5, pic6, pic7];
 const duplicatedPhotos = [...photos, ...photos]; // For seamless loop
@@ -48,7 +48,7 @@ const HomeSection1 = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % heroPics.length);
-    }, 1000); // Faster slide: 2 seconds
+    }, 20000); // Faster slide: 2 seconds
     return () => clearInterval(interval);
   }, []);
 

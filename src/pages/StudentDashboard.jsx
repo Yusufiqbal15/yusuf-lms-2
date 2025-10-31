@@ -30,6 +30,11 @@ const StudentDashboard = () => {
   const [userInfo, setUserInfo] = useState({ name: '', email: '' });
   const [liveSessionsLoading, setLiveSessionsLoading] = useState(false);
   const [liveSessions, setLiveSessions] = useState([]);
+  const [certificates, setCertificates] = useState([]);
+  const [certificatesLoading, setCertificatesLoading] = useState(false);
+  const [supportForm, setSupportForm] = useState({ subject: '', message: '' });
+  const [isSubmittingTicket, setIsSubmittingTicket] = useState(false);
+  const [ticketMessage, setTicketMessage] = useState('');
 
   // Function to decode JWT token and extract user info
   const getUserInfoFromToken = (token) => {
@@ -199,14 +204,217 @@ const StudentDashboard = () => {
     }
   };
 
-  // Function to join a live session
+  // Function to fetch student certificates
+  const fetchCertificates = async (token) => {
+    setCertificatesLoading(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/certificates/my-certificates`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setCertificates(data || []);
+        console.log('Fetched certificates:', data);
+      } else {
+        console.error('Failed to fetch certificates:', response.statusText);
+        const errorText = await response.text();
+        console.error('Response body:', errorText);
+        // Set fallback data if API fails
+        setCertificates([]);
+      }
+    } catch (error) {
+      console.error('Error fetching certificates:', error);
+      setCertificates([]);
+    } finally {
+      setCertificatesLoading(false);
+    }
+  };
+
+  // Function to download a certificate
+  const handleDownloadCertificate = async (certificateId, courseName) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/certificates/download/${certificateId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${authToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        
+        // Create a temporary link to download the certificate
+        if (data.download_url) {
+          const link = document.createElement('a');
+          link.href = data.download_url;
+          
+          // Handle different types of download URLs
+          if (data.download_url.startsWith('data:')) {
+            // For data URLs (temporary text certificates)
+            link.download = `${data.certificate_name || courseName + ' Certificate'}.txt`;
+          } else {
+            // For regular file URLs
+            link.download = `${data.certificate_name || courseName + ' Certificate'}.pdf`;
+          }
+          
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } else {
+          alert('Certificate download not available');
+        }
+      } else {
+        const errorText = await response.text();
+        console.error('Download failed:', errorText);
+        alert('Failed to download certificate. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error downloading certificate:', error);
+      alert('Network error. Please check your connection and try again.');
+    }
+  };
+
+  // Function to view certificate (open in new tab)
+  const handleViewCertificate = async (certificateId) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/certificates/download/${certificateId}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${authToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        
+        if (data.download_url) {
+          if (data.download_url.startsWith('data:')) {
+            // For data URLs, create a blob and open it
+            if (data.certificate_content) {
+              const blob = new Blob([data.certificate_content], { type: 'text/plain' });
+              const url = URL.createObjectURL(blob);
+              window.open(url, '_blank');
+              // Clean up the URL after a short delay
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } else {
+              window.open(data.download_url, '_blank');
+            }
+          } else {
+            // For regular URLs
+            window.open(data.download_url, '_blank');
+          }
+        } else {
+          alert('Certificate view not available');
+        }
+      } else {
+        const errorText = await response.text();
+        console.error('View failed:', errorText);
+        alert('Failed to view certificate. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error viewing certificate:', error);
+      alert('Network error. Please check your connection and try again.');
+    }
+  };
+
+  // Function to handle support form input changes
+  const handleSupportInput = (e) => {
+    setSupportForm({ ...supportForm, [e.target.name]: e.target.value });
+  };
+
+  // Function to show ticket messages
+  const showTicketMessage = (message) => {
+    setTicketMessage(message);
+    setTimeout(() => setTicketMessage(''), 5000); // Clear message after 5 seconds
+  };
+
+  // Function to handle support ticket submission
+  const handleSupportSubmit = async (event) => {
+    event.preventDefault();
+    
+    if (!supportForm.subject || !supportForm.message) {
+      showTicketMessage('Please fill in both subject and message fields.');
+      return;
+    }
+
+    setIsSubmittingTicket(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("access_key", "88ed6c33-c6b5-43b7-bcc5-8dc00748c544");
+      formData.append("subject", `Support Ticket: ${supportForm.subject}`);
+      formData.append("message", `
+Student Support Ticket
+
+Student Name: ${userInfo.name || 'Unknown'}
+Student Email: ${userInfo.email || 'Unknown'}
+Subject: ${supportForm.subject}
+
+Message:
+${supportForm.message}
+
+---
+Sent from Yunus LMS Student Dashboard
+      `);
+      formData.append("from_name", userInfo.name || 'LMS Student');
+      formData.append("reply_to", userInfo.email || 'noreply@example.com');
+
+      const object = Object.fromEntries(formData);
+      const json = JSON.stringify(object);
+
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: json
+      }).then((res) => res.json());
+
+      if (res.success) {
+        console.log("Support ticket sent successfully", res);
+        showTicketMessage(`✅ Support ticket submitted successfully! Thank you ${userInfo.name || 'Student'}! Your ticket has been sent to mohdsoyeb002@gmail.com. We'll get back to you soon!`);
+        setSupportForm({ subject: '', message: '' });
+      } else {
+        throw new Error('Web3Forms submission failed');
+      }
+
+    } catch (error) {
+      console.error('Support ticket sending failed:', error);
+      
+      // Create mailto link as fallback
+      const subject = encodeURIComponent(`Support Ticket: ${supportForm.subject}`);
+      const body = encodeURIComponent(`Student Name: ${userInfo.name || 'Unknown'}\nStudent Email: ${userInfo.email || 'Unknown'}\nSubject: ${supportForm.subject}\n\nMessage:\n${supportForm.message}\n\n---\nSent from Yunus LMS Student Dashboard`);
+      const mailtoLink = `mailto:mohdsoyeb002@gmail.com?subject=${subject}&body=${body}`;
+      
+      showTicketMessage(`📧 Automatic sending failed. Please send your ticket directly to: mohdsoyeb002@gmail.com\n\nYour email client will open automatically in 2 seconds.`);
+      
+      // Automatically open email client after 2 seconds
+      setTimeout(() => {
+        window.location.href = mailtoLink;
+      }, 2000);
+    } finally {
+      setIsSubmittingTicket(false);
+    }
+  };
+
+  // Function to handle joining a live session
   const handleJoinSession = (session) => {
+    // Open the meeting link in a new tab
     if (session.meeting_link) {
       window.open(session.meeting_link, '_blank');
     } else {
-      alert(`Joining ${session.title}...`);
+      alert('Meeting link not available for this session.');
     }
   };
+
   const fetchMyCourses = async (token) => {
     setCoursesLoading(true);
     try {
@@ -299,6 +507,7 @@ const StudentDashboard = () => {
       fetchDashboardStats(storedToken);
       fetchMyCourses(storedToken);
       fetchLiveSessions(storedToken);
+      fetchCertificates(storedToken);
     }
   }, []);
 
@@ -348,6 +557,7 @@ const StudentDashboard = () => {
         fetchDashboardStats(data.access_token);
         fetchMyCourses(data.access_token);
         fetchLiveSessions(data.access_token);
+        fetchCertificates(data.access_token);
       } else {
         // Login failed
         setError(data.detail || 'Invalid email or password');
@@ -498,6 +708,7 @@ const StudentDashboard = () => {
     });
     setMyCourses([]);
     setLiveSessions([]);
+    setCertificates([]);
     
     // Clear stored tokens (both keys for compatibility)
     localStorage.removeItem('token');        // New key for MyCourses compatibility
@@ -716,11 +927,12 @@ const StudentDashboard = () => {
               fetchDashboardStats(authToken);
               fetchMyCourses(authToken);
               fetchLiveSessions(authToken);
+              fetchCertificates(authToken);
             }}
-            disabled={dashboardLoading || coursesLoading || liveSessionsLoading}
+            disabled={dashboardLoading || coursesLoading || liveSessionsLoading || certificatesLoading}
             className="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded shadow transition flex items-center"
           >
-            {(dashboardLoading || coursesLoading || liveSessionsLoading) ? (
+            {(dashboardLoading || coursesLoading || liveSessionsLoading || certificatesLoading) ? (
               <>
                 <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -784,16 +996,12 @@ const StudentDashboard = () => {
                   Submit Assignment
                 </button>
               </Link>
-              <Link to="/take-quiz/:quizId">
+              <Link to="/take-quiz">
                 <button className="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2 rounded shadow transition">
                   Take Quiz
                 </button>
               </Link>
-              <Link to="/grades">
-                <button className="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2 rounded shadow transition">
-                  Quiz Result
-                </button>
-              </Link>
+              
               <Link to="/recording">
                 <button className="bg-green-600 hover:bg-green-500 text-white font-semibold px-4 py-2 rounded shadow transition">
                   Recorded Classes
@@ -902,12 +1110,18 @@ const StudentDashboard = () => {
             <div className="text-center py-8 text-gray-500">
               <p className="text-lg font-medium mb-2">No upcoming live classes</p>
               <p className="text-sm">Live sessions will appear here when scheduled!</p>
+              <Link 
+                to="/live-class" 
+                className="inline-block mt-3 bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition"
+              >
+                View All Live Sessions
+              </Link>
             </div>
           )}
         </div>
 
         {/* Progress Report */}
-        <div className="bg-white rounded-2xl shadow-lg border border-yellow-100 mb-10 p-8">
+        {/* <div className="bg-white rounded-2xl shadow-lg border border-yellow-100 mb-10 p-8">
           <h3 className="text-xl font-bold text-yellow-700 mb-6">Progress Report</h3>
           <div className="flex flex-col sm:flex-row gap-6">
             <div className="flex-1">
@@ -967,63 +1181,148 @@ const StudentDashboard = () => {
               </div>
             </div>
           </div>
+        </div> */}
+
+        {/* Certificates Wallet */}
+        <div className="bg-white rounded-2xl shadow-lg border border-green-100 mb-10 p-8">
+          <h3 className="text-xl font-bold text-green-700 mb-6">Certificates Wallet</h3>
+          
+          {certificatesLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex justify-between items-center animate-pulse">
+                  <div className="flex-1">
+                    <div className="bg-gray-200 h-4 w-48 rounded mb-2"></div>
+                    <div className="bg-gray-200 h-3 w-32 rounded"></div>
+                  </div>
+                  <div className="bg-gray-200 h-8 w-20 rounded"></div>
+                </div>
+              ))}
+            </div>
+          ) : certificates.length > 0 ? (
+            <>
+              <ul className="space-y-3 mb-6">
+                {certificates.map((certificate) => (
+                  <li key={certificate._id} className="flex justify-between items-center bg-green-50 p-4 rounded-lg border border-green-200">
+                    <div className="flex-1">
+                      <span className="font-medium text-green-900">
+                        {certificate.title || `${certificate.course_title} Certificate`}
+                      </span>
+                      <div className="text-sm text-gray-600">
+                        Course: {certificate.course_title}
+                      </div>
+                      {certificate.issued_date && (
+                        <div className="text-xs text-gray-500">
+                          Issued: {new Date(certificate.issued_date).toLocaleDateString()}
+                        </div>
+                      )}
+                      <div className="text-xs text-green-600 font-medium">
+                        {certificate.is_available ? '✅ Available' : '⏳ Course completion required'}
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button 
+                        onClick={() => handleViewCertificate(certificate._id)}
+                        className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition"
+                        disabled={!certificate.is_available}
+                      >
+                        View
+                      </button>
+                      <button 
+                        onClick={() => handleDownloadCertificate(certificate._id, certificate.course_title)}
+                        className="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm transition"
+                        disabled={!certificate.is_available}
+                      >
+                        Download
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              
+              {/* Certificate Statistics */}
+              <div className="border-t border-gray-200 pt-4">
+                <div className="grid grid-cols-2 gap-4 text-center">
+                  <div className="bg-green-100 p-3 rounded-lg">
+                    <div className="text-2xl font-bold text-green-700">{certificates.length}</div>
+                    <div className="text-sm text-green-600">Total Certificates</div>
+                  </div>
+                  <div className="bg-blue-100 p-3 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-700">
+                      {certificates.filter(cert => cert.is_available).length}
+                    </div>
+                    <div className="text-sm text-blue-600">Available Now</div>
+                  </div>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-8 text-gray-500">
+              <div className="text-4xl mb-4">🏆</div>
+              <p className="text-lg font-medium mb-2">No certificates yet</p>
+              <p className="text-sm">Complete courses to earn certificates!</p>
+              <div className="mt-4 text-xs text-gray-400">
+                Certificates will automatically become available when you complete courses.
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Certificates Wallet / Purchase History */}
-        <div className="bg-white rounded-2xl shadow-lg border border-green-100 mb-10 p-8">
-          <h3 className="text-xl font-bold text-green-700 mb-6">Certificates Wallet & Purchase History</h3>
-          <ul className="space-y-3">
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-green-900">Spoken English Mastery Certificate</span>
-              <button className="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded">View</button>
-            </li>
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-green-900">IELTS Preparation Certificate</span>
-              <button className="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded">View</button>
-            </li>
-            <li className="flex justify-between items-center">
-              <span className="font-medium text-green-900">Business English Communication Certificate</span>
-              <button className="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded">View</button>
-            </li>
-          </ul>
-          <div className="mt-6">
-            <h4 className="text-lg font-semibold text-gray-700 mb-2">Purchase History</h4>
-            <ul className="space-y-2">
-              <li className="flex justify-between items-center text-sm">
-                <span>Spoken English Mastery</span>
-                <span className="text-gray-500">Purchased on 2025-07-01</span>
-              </li>
-              <li className="flex justify-between items-center text-sm">
-                <span>IELTS Preparation</span>
-                <span className="text-gray-500">Purchased on 2025-07-10</span>
-              </li>
-            </ul>
-          </div>
-        </div>
+      
+      
 
         {/* Support Ticket System */}
         <div className="bg-white rounded-2xl shadow-lg border border-red-100 mb-10 p-8">
           <h3 className="text-xl font-bold text-red-700 mb-6">Support Ticket System</h3>
-          <form className="space-y-4">
+          
+          {ticketMessage && (
+            <div className={`mb-4 p-4 rounded-lg ${ticketMessage.includes('✅') ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-red-100 text-red-700 border border-red-200'}`}>
+              <div className="whitespace-pre-line">{ticketMessage}</div>
+            </div>
+          )}
+          
+          <form onSubmit={handleSupportSubmit} className="space-y-4">
             <input
               type="text"
               name="subject"
               placeholder="Subject"
+              value={supportForm.subject}
+              onChange={handleSupportInput}
               className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-red-300"
+              required
             />
             <textarea
               name="message"
               placeholder="Describe your issue..."
+              value={supportForm.message}
+              onChange={handleSupportInput}
               className="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-red-300"
-              rows={3}
+              rows={4}
+              required
             />
             <button
               type="submit"
-              className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 rounded transition"
+              disabled={isSubmittingTicket}
+              className="w-full bg-red-500 hover:bg-red-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold py-2 rounded transition"
             >
-              Submit Ticket
+              {isSubmittingTicket ? (
+                <span className="flex items-center justify-center">
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Submitting...
+                </span>
+              ) : (
+                'Submit Ticket'
+              )}
             </button>
           </form>
+          
+          <div className="mt-4 text-sm text-gray-600">
+            <p><strong>Need help?</strong> Submit a support ticket and we'll get back to you as soon as possible!</p>
+            <p className="mt-1">📧 Support Email: <span className="font-medium">mohdsoyeb002@gmail.com</span></p>
+          </div>
         </div>
       </div>
     </div>

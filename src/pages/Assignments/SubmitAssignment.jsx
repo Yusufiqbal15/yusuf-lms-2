@@ -14,9 +14,15 @@ const SubmitAssignment = () => {
     const [error, setError] = useState('');
     const [userCourses, setUserCourses] = useState([]);
     const [selectedCourse, setSelectedCourse] = useState('');
+    const [usingMockData, setUsingMockData] = useState(false);
 
     // Check authentication
     const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+
+    // Helper function to validate ObjectId format
+    const isValidObjectId = (id) => {
+        return /^[0-9a-fA-F]{24}$/.test(id);
+    };
 
     // Fetch user's enrolled courses
     useEffect(() => {
@@ -70,12 +76,17 @@ const SubmitAssignment = () => {
 
             if (response.ok) {
                 const data = await response.json();
-                setAssignments(data.assignments || []);
+                // Handle both array and object response formats
+                const assignmentsList = Array.isArray(data) ? data : (data.assignments || []);
+                setAssignments(assignmentsList);
+                setUsingMockData(false);
             } else {
-                // Fallback to mock data if API fails
+                console.error('Failed to fetch assignments:', response.status, response.statusText);
+                setUsingMockData(true);
+                // Fallback to mock data with proper ObjectId format
                 setAssignments([
                     {
-                        id: '1',
+                        id: '66b123456789abcdef123456',
                         title: 'Grammar Exercise 1',
                         description: 'Complete the grammar worksheet on present tenses',
                         due_date: '2025-08-10T23:59:59Z',
@@ -83,7 +94,7 @@ const SubmitAssignment = () => {
                         course_id: courseId
                     },
                     {
-                        id: '2', 
+                        id: '66b123456789abcdef123457', 
                         title: 'Speaking Assignment',
                         description: 'Record a 5-minute presentation on your favorite topic',
                         due_date: '2025-08-15T23:59:59Z',
@@ -94,10 +105,11 @@ const SubmitAssignment = () => {
             }
         } catch (error) {
             console.error('Error fetching assignments:', error);
-            // Fallback to mock data
+            setUsingMockData(true);
+            // Fallback to mock data with proper ObjectId format
             setAssignments([
                 {
-                    id: '1',
+                    id: '66b123456789abcdef123456',
                     title: 'Grammar Exercise 1', 
                     description: 'Complete the grammar worksheet on present tenses',
                     due_date: '2025-08-10T23:59:59Z',
@@ -139,6 +151,12 @@ const SubmitAssignment = () => {
             return;
         }
         
+        // Validate assignment ID format (should be a valid ObjectId)
+        if (!isValidObjectId(selectedAssignment)) {
+            setError('Invalid assignment selected. Please refresh the page and try again.');
+            return;
+        }
+        
         if (!file) {
             setError('Please upload your assignment file');
             return;
@@ -169,8 +187,24 @@ const SubmitAssignment = () => {
                 // Reset form
                 document.querySelector('input[type="file"]').value = '';
             } else {
-                const errorData = await response.json();
-                setError(errorData.detail || 'Failed to submit assignment');
+                const errorData = await response.json().catch(() => ({}));
+                let errorMessage = 'Failed to submit assignment';
+                
+                if (response.status === 400) {
+                    errorMessage = errorData.detail || 'Invalid request. Please check your input.';
+                } else if (response.status === 401) {
+                    errorMessage = 'Session expired. Please login again.';
+                } else if (response.status === 403) {
+                    errorMessage = 'You are not authorized to submit this assignment.';
+                } else if (response.status === 404) {
+                    errorMessage = 'Assignment not found.';
+                } else if (response.status >= 500) {
+                    errorMessage = 'Server error. Please try again later.';
+                } else {
+                    errorMessage = errorData.detail || `Request failed with status ${response.status}`;
+                }
+                
+                setError(errorMessage);
             }
         } catch (error) {
             console.error('Error submitting assignment:', error);
@@ -227,6 +261,13 @@ const SubmitAssignment = () => {
                 {success && (
                     <div className="mb-6 p-4 rounded-lg bg-green-100 border border-green-300 text-green-800 text-center font-semibold flex items-center justify-center gap-2">
                         <span role="img" aria-label="Success">🎉</span> Assignment submitted successfully!
+                    </div>
+                )}
+                
+                {usingMockData && (
+                    <div className="mb-6 p-4 rounded-lg bg-yellow-100 border border-yellow-300 text-yellow-800 text-center font-semibold flex items-center justify-center gap-2">
+                        <span role="img" aria-label="Warning">⚠️</span> 
+                        Using sample assignments. Check your internet connection or contact administrator.
                     </div>
                 )}
                 

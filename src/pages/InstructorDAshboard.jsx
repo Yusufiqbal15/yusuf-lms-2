@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { FaBookOpen, FaCertificate, FaChalkboardTeacher, FaClipboardCheck, FaSignInAlt, FaUserGraduate, FaUsers, FaUserPlus } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
+import { FaBookOpen, FaCertificate, FaChalkboardTeacher, FaClipboardCheck, FaSignInAlt, FaUserGraduate, FaUsers, FaUserPlus, FaVideo, FaPlay, FaCalendar } from 'react-icons/fa';
+import { Link, useNavigate } from 'react-router-dom';
 const instructorStats = [
   {
     id: 1,
@@ -63,6 +63,7 @@ const managementSections = [
 ];
 
 const InstructorDAshboard = () => {
+  const navigate = useNavigate();
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     return localStorage.getItem('instructorToken') !== null;
   });
@@ -464,9 +465,17 @@ const InstructorDAshboard = () => {
                   Create New Course
                 </button>
               </Link>
+              <button 
+                onClick={() => navigate('/live-class')}
+                className="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded font-semibold flex items-center gap-2"
+              >
+                <FaVideo />
+                Start Live Class
+              </button>
               <Link to="/schedule">
-                <button className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded font-semibold">
-                  Create Schedule Classes
+                <button className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded font-semibold flex items-center gap-2">
+                  <FaCalendar />
+                  Schedule Class
                 </button>
               </Link>
               <Link to="/create-assignment">

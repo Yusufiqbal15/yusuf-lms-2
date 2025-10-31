@@ -1,15 +1,65 @@
-import { useState, useEffect } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import vid from '/vid.mp4';
 
-// API Base URL - Update this to match your backend
-const API_BASE_URL = 'http://127.0.0.1:8000';
+// Course Details Modal Component
+const CourseDetailsModal = ({ course, onClose }) => {
+  if (!course) return null;
+  
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6">
+          <div className="flex justify-between items-start mb-4">
+            <h2 className="text-2xl font-bold text-gray-800">{course.title}</h2>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <img src={course.image} alt={course.title} className="w-full h-64 object-cover rounded-xl mb-6" />
+          <div className="space-y-4">
+            <p className="text-gray-600">{course.description}</p>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <h3 className="font-semibold text-blue-800 mb-2">Course Features</h3>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li>✓ Live Interactive Sessions</li>
+                  <li>✓ Practice Materials</li>
+                  <li>✓ Progress Tracking</li>
+                  <li>✓ Certificate on Completion</li>
+                </ul>
+              </div>
+              <div className="bg-green-50 p-4 rounded-lg">
+                <h3 className="font-semibold text-green-800 mb-2">What You'll Learn</h3>
+                <ul className="space-y-2 text-sm text-gray-700">
+                  <li>✓ Practical Communication Skills</li>
+                  <li>✓ Grammar & Vocabulary</li>
+                  <li>✓ Pronunciation & Fluency</li>
+                  <li>✓ Real-world Applications</li>
+                </ul>
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-4">
+              <button onClick={onClose} className="px-4 py-2 text-gray-600 hover:text-gray-800">
+                Close
+              </button>
+             
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const Courses = () => {
   const navigate = useNavigate();
   const [videoPoster, setVideoPoster] = useState(vid); // Using imported vid as the source for the video
   const [scheduleLink, setScheduleLink] = useState("#schedule-class");
   const [liveLink, setLiveLink] = useState("#join-live-class");
+  const [selectedCourse, setSelectedCourse] = useState(null);
 
   const scheduleClasses = [
     {
@@ -71,94 +121,20 @@ const Courses = () => {
     },
   ];
 
-  // State for course data - fetched from backend
-  const [courses, setCourses] = useState([]);
-  const [coursesLoading, setCoursesLoading] = useState(true);
-  const [coursesError, setCoursesError] = useState('');
-
-  // Function to fetch courses from backend
-  const fetchCourses = async () => {
-    setCoursesLoading(true);
-    setCoursesError('');
-    
-    try {
-      const response = await fetch(`${API_BASE_URL}/courses/`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        const coursesData = await response.json();
-        
-        // Transform backend data to match frontend structure
-        const transformedCourses = coursesData.map((course, index) => ({
-          id: course._id || course.id || index + 1,
-          title: course.title || course.name || 'Untitled Course',
-          description: course.description || course.summary || 'No description available',
-          // Map course images to existing images or use fallback
-          image: getCourseImage(course.title || course.name || '', index),
-          link: `/course/${course._id || course.id}`, // Dynamic course detail link
-          // Additional backend data
-          instructor: course.instructor || 'TBA',
-          duration: course.duration || 'TBA',
-          level: course.level || 'Beginner',
-          price: course.price || 0,
-          rating: course.rating || 0,
-          enrolled: course.enrolled_count || 0
-        }));
-        
-        setCourses(transformedCourses);
-      } else {
-        console.error('Failed to fetch courses:', response.statusText);
-        setCoursesError('Failed to load courses. Please try again later.');
-        
-        // Fallback to static data if API fails
-        setCourses(getStaticCourses());
-      }
-    } catch (error) {
-      console.error('Error fetching courses:', error);
-      setCoursesError('Network error. Please check your connection.');
-      
-      // Fallback to static data if API fails
-      setCourses(getStaticCourses());
-    } finally {
-      setCoursesLoading(false);
-    }
-  };
-
-  // Function to map course titles to appropriate images
-  const getCourseImage = (title, index) => {
-    const titleLower = title.toLowerCase();
-    
-    if (titleLower.includes('spoken') || titleLower.includes('speaking')) {
-      return '/se.jpg';
-    } else if (titleLower.includes('grammar')) {
-      return '/eg.jpg';
-    } else if (titleLower.includes('ielts')) {
-      return '/iel.jpg';
-    } else if (titleLower.includes('business')) {
-      return '/be.jpg';
-    } else if (titleLower.includes('kids') || titleLower.includes('children')) {
-      return '/ek.jpg';
-    } else if (titleLower.includes('literature')) {
-      return '/se.jpg';
-    } else {
-      // Cycle through available images for other courses
-      const images = ['/se.jpg', '/eg.jpg', '/iel.jpg', '/be.jpg', '/ek.jpg'];
-      return images[index % images.length];
-    }
-  };
-
-  // Static fallback data (original hardcoded courses)
-  const getStaticCourses = () => [
+  // State for course data - an array of course objects
+  const [courses, setCourses] = useState([
     {
       id: 1,
       title: "Spoken English Mastery",
       description: "Interactive live sessions to improve fluency, pronunciation, and confidence in English.",
       image: "/se.jpg",
       link: "#course-spoken-english",
+      duration: "3 months",
+      level: "Beginner to Advanced",
+      schedule: "Flexible Timings",
+      price: "$199",
+      students: "1000+",
+      rating: 4.8
     },
     {
       id: 2,
@@ -166,6 +142,12 @@ const Courses = () => {
       description: "Step-by-step grammar modules and practical exercises.",
       image: "/eg.jpg",
       link: "#course-grammar",
+      duration: "2 months",
+      level: "Beginner",
+      schedule: "Weekdays, 6 PM - 8 PM",
+      price: "$149",
+      students: "500+",
+      rating: 4.7
     },
     {
       id: 3,
@@ -173,6 +155,12 @@ const Courses = () => {
       description: "Mock tests, tips, and personalized feedback for international English exams.",
       image: "/iel.jpg",
       link: "#course-ielts",
+      duration: "1.5 months",
+      level: "Intermediate to Advanced",
+      schedule: "Saturdays, 10 AM - 1 PM",
+      price: "$249",
+      students: "800+",
+      rating: 4.9
     },
     {
       id: 4,
@@ -180,6 +168,12 @@ const Courses = () => {
       description: "Professional communication, email writing, and presentation skills for workplace success.",
       image: "/be.jpg",
       link: "#course-business-english",
+      duration: "2 months",
+      level: "All Levels",
+      schedule: "Flexible Timings",
+      price: "$199",
+      students: "600+",
+      rating: 4.8
     },
     {
       id: 5,
@@ -187,6 +181,12 @@ const Courses = () => {
       description: "Fun and engaging classes for children to build strong English foundations.",
       image: "/ek.jpg",
       link: "#course-kids",
+      duration: "3 months",
+      level: "Beginner",
+      schedule: "Weekends, 10 AM - 12 PM",
+      price: "$129",
+      students: "300+",
+      rating: 4.6
     },
     {
       id: 6,
@@ -194,13 +194,14 @@ const Courses = () => {
       description: "Explore classic and modern literature, improve reading comprehension, and develop critical thinking skills.",
       image: "/se.jpg",
       link: "#course-literature",
+      duration: "2.5 months",
+      level: "Advanced",
+      schedule: "Thursdays, 6 PM - 9 PM",
+      price: "$199",
+      students: "400+",
+      rating: 4.7
     },
-  ];
-
-  // Fetch courses when component mounts
-  useEffect(() => {
-    fetchCourses();
-  }, []);
+  ]);
 
   // Function to handle media error (e.g., if image/video source is broken)
   const handleMediaError = (e) => {
@@ -414,111 +415,47 @@ const Courses = () => {
 
       {/* Courses Grid Section */}
       <div className="w-full max-w-6xl my-14 p-6 md:p-10 bg-white rounded-2xl shadow-2xl border border-blue-100">
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight">
-            <span className="bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">Explore</span> Our Popular Courses
-          </h2>
-          <button
-            onClick={fetchCourses}
-            disabled={coursesLoading}
-            className="bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold py-2 px-4 rounded shadow transition flex items-center"
-          >
-            {coursesLoading ? (
-              <>
-                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Loading...
-              </>
-            ) : (
-              'Refresh Courses'
-            )}
-          </button>
-        </div>
-
-        {/* Error Message */}
-        {coursesError && (
-          <div className="mb-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
-            <p className="font-medium">⚠️ {coursesError}</p>
-            <p className="text-sm mt-1">Showing cached courses. Please check your internet connection and try refreshing.</p>
-          </div>
-        )}
-
-        {/* Loading State */}
-        {coursesLoading && courses.length === 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-            {[1, 2, 3, 4, 5, 6].map((skeleton) => (
-              <div
-                key={skeleton}
-                className="bg-gray-100 rounded-xl overflow-hidden shadow-xl animate-pulse"
-              >
-                <div className="w-full h-44 bg-gray-200"></div>
-                <div className="p-6">
-                  <div className="h-6 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-4 bg-gray-200 rounded mb-4 w-3/4"></div>
-                  <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                </div>
+        <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 text-center mb-8 leading-tight">
+          <span className="bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">Explore</span> Our Popular Courses
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+          {courses.map((course) => (
+            <div
+              key={course.id}
+              className="bg-gradient-to-br from-blue-50 via-white to-green-50 rounded-xl overflow-hidden shadow-xl hover:shadow-2xl transform hover:scale-105 transition duration-300 ease-in-out flex flex-col border border-gray-100 cursor-pointer"
+              onClick={() => setSelectedCourse(course)}
+            >
+              <img
+                src={course.image}
+                alt={course.title}
+                className="w-full h-44 object-cover rounded-t-xl border-b border-gray-100"
+                onError={handleImageError}
+              />
+              <div className="p-6 flex flex-col flex-grow">
+                <h3 className="text-xl font-bold text-gray-800 mb-2">
+                  {course.title}
+                </h3>
+                <p className="text-gray-600 text-base flex-grow mb-4">
+                  {course.description}
+                </p>
+                <span className="mt-auto text-blue-600 font-semibold hover:underline">
+                  View Course &rarr;
+                </span>
               </div>
-            ))}
-          </div>
-        ) : (
-          /* Courses Grid */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-            {courses.map((course) => (
-              <NavLink
-                to={course.link}
-                key={course.id}
-                className="bg-gradient-to-br from-blue-50 via-white to-green-50 rounded-xl overflow-hidden shadow-xl hover:shadow-2xl transform hover:scale-105 transition duration-300 ease-in-out flex flex-col border border-gray-100"
-                aria-label={`Learn more about ${course.title}`}
-              >
-                <img
-                  src={course.image}
-                  alt={course.title}
-                  className="w-full h-44 object-cover rounded-t-xl border-b border-gray-100"
-                  onError={handleImageError}
-                />
-                <div className="p-6 flex flex-col flex-grow">
-                  <h3 className="text-xl font-bold text-gray-800 mb-2">
-                    {course.title}
-                  </h3>
-                  <p className="text-gray-600 text-base flex-grow mb-4">
-                    {course.description}
-                  </p>
-                  
-                  {/* Additional course information from backend */}
-                  <div className="mt-auto space-y-2">
-                    {course.instructor && course.instructor !== 'TBA' && (
-                      <div className="flex items-center text-sm text-gray-500">
-                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                        </svg>
-                        {course.instructor}
-                      </div>
-                    )}
-                    
-                    {course.enrolled > 0 && (
-                      <div className="flex items-center text-sm text-gray-500">
-                        <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                        </svg>
-                        {course.enrolled} students enrolled
-                      </div>
-                    )}
-                    
-                    <span className="block text-blue-600 font-semibold hover:underline">
-                      View Course &rarr;
-                    </span>
-                  </div>
-                </div>
-              </NavLink>
-            ))}
-          </div>
-        )}
+            </div>
+          ))}
+        </div>
       </div>
-      {/* ...existing code... */}
+
+      {/* Course Details Modal */}
+      {selectedCourse && (
+        <CourseDetailsModal 
+          course={selectedCourse} 
+          onClose={() => setSelectedCourse(null)} 
+        />
+      )}
     </div>
   );
 };
+
 export default Courses;
